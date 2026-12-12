@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12091a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HOAX 76" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>HOAX 76 · 纯脑洞剧场</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html,
+      body,
+      #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #12091a;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Rounded", "Hiragino Sans GB", sans-serif;
+        color: #f6ead7;
+      }
+      input,
+      textarea {
+        user-select: text;
+        -webkit-user-select: text;
+        font-size: 16px;
+        touch-action: manipulation;
+      }
+      input[type="range"] {
+        touch-action: pan-x;
+        min-height: 30px;
+      }
+      button {
+        touch-action: manipulation;
+      }
+      .touch-scroll {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        overscroll-behavior-y: contain;
+      }
+    </style>
+    <script type="module" crossorigin src="/dice/assets/hoax76-AahP5kZn.js"></script>
+    <link rel="modulepreload" crossorigin href="/dice/assets/mobilePlatform-D-3zzR61.js">
+    <link rel="modulepreload" crossorigin href="/dice/assets/vendor-3d-2AWHs3Y2.js">
+    <link rel="modulepreload" crossorigin href="/dice/assets/Hoax76PureView-bytW40sy.js">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
