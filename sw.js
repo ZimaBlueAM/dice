@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dice-arcade-pwa-20261220025830';
+const CACHE_VERSION = 'dice-arcade-pwa-20261220041859';
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 
 function getBasePath() {
