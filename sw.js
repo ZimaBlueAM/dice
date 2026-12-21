@@ -1,5 +1,57 @@
-const CACHE_VERSION = 'dice-arcade-pwa-20261221040147';
+const CACHE_VERSION = 'dice-arcade-pwa-20261221040830';
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
+const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
+const STALE_PRUNE_DEBOUNCE_MS = 12000;
+const latestVersionByPath = new Map();
+let stalePruneTimer = null;
+let stalePruneRunning = false;
+
+async function pruneStaleMediaCache() {
+  if (stalePruneRunning) return;
+  stalePruneRunning = true;
+  try {
+    const cache = await caches.open(VOIDWALKER_MEDIA_CACHE);
+    const keys = await cache.keys();
+    const byPath = new Map();
+    for (const entryReq of keys) {
+      const ku = new URL(entryReq.url);
+      if (!ku.searchParams.has('v')) continue;
+      let list = byPath.get(ku.pathname);
+      if (!list) {
+        list = [];
+        byPath.set(ku.pathname, list);
+      }
+      list.push({ req: entryReq, search: ku.search });
+    }
+    const deletions = [];
+    for (const [pathname, list] of byPath) {
+      if (list.length <= 1) continue;
+      const preferred = latestVersionByPath.get(pathname);
+      const hasPreferred = preferred !== undefined && list.some((item) => item.search === preferred);
+      const keepSearch = hasPreferred ? preferred : list[list.length - 1].search;
+      for (const item of list) {
+        if (item.search !== keepSearch) {
+          deletions.push(cache.delete(item.req));
+        }
+      }
+    }
+    if (deletions.length > 0) {
+      await Promise.all(deletions);
+    }
+  } catch {
+    // Ignore CacheStorage pruning errors in restricted storage modes
+  } finally {
+    stalePruneRunning = false;
+  }
+}
+
+function scheduleStaleMediaPrune() {
+  if (stalePruneTimer !== null) clearTimeout(stalePruneTimer);
+  stalePruneTimer = setTimeout(() => {
+    stalePruneTimer = null;
+    pruneStaleMediaCache().catch(() => {});
+  }, STALE_PRUNE_DEBOUNCE_MS);
+}
 
 function getBasePath() {
   try {
