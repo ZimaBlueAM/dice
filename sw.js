@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dice-arcade-pwa-20261221041933';
+const CACHE_VERSION = 'dice-arcade-pwa-20261221043152';
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
 const STALE_PRUNE_DEBOUNCE_MS = 12000;
