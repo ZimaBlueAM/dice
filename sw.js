@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'vw-14e4fa330f44';
+const CACHE_VERSION = 'vw-a26867eb99d2';
 const SHELL_CACHE = `vw-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = 'vw-assets-v1';
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
@@ -83,8 +83,9 @@ function offlineResponse() {
 }
 
 function fetchWithTimeout(req, timeoutMs) {
+  const url = typeof req === 'string' ? req : req.url;
   if (typeof AbortController === 'undefined') {
-    return fetch(req);
+    return fetch(url, { cache: 'no-cache' });
   }
   const controller = new AbortController();
   const timer = setTimeout(() => {
@@ -94,7 +95,7 @@ function fetchWithTimeout(req, timeoutMs) {
       // Ignore abort errors
     }
   }, timeoutMs);
-  return fetch(req, { signal: controller.signal }).finally(() => {
+  return fetch(url, { signal: controller.signal, cache: 'no-cache' }).finally(() => {
     clearTimeout(timer);
   });
 }
