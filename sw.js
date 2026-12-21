@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'vw-054ecd71e4ff';
+const CACHE_VERSION = 'vw-ceab92611755';
 const SHELL_CACHE = `vw-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = 'vw-assets-v1';
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
@@ -464,7 +464,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Content-hashed Voidwalker pixel atlases, portraits, manifests & rigs ('?v=<sha12>'):
+  // 1. Content-hashed Voidwalker pixel atlases, portraits, manifests, rigs & V2 .vwa ('?v=<sha12>'):
   // Lock-free Immutable Cache-First on exact '?v=' match (no hot-path key scans, standard HTTP cache reuse).
   // Stale '?v=' versions are swept asynchronously via debounced background batch pruning.
   if (
@@ -491,6 +491,29 @@ self.addEventListener('fetch', (event) => {
           (await cache.match(req, { ignoreSearch: true })) ||
           (await matchAcrossCaches(req, true));
         return fallback || offlineResponse();
+      }
+    });
+    event.respondWith(responsePromise);
+    event.waitUntil(responsePromise.then(() => bgWrite).catch(() => {}));
+    return;
+  }
+
+  // 1b. On-demand V2 Overwatch `.vwa` binary atlases (even when requested without `?v=`):
+  // Runtime Cache-First so 0.5-1.2MB `.vwa` files never re-download on repeat visits and work offline.
+  if (relPath.startsWith('assets/voidwalker/v2/') && relPath.endsWith('.vwa')) {
+    let bgWrite = null;
+    const responsePromise = caches.open(VOIDWALKER_MEDIA_CACHE).then(async (cache) => {
+      const hit = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true }));
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          const copy = res.clone();
+          bgWrite = cache.put(req, copy).catch(() => {});
+        }
+        return res;
+      } catch {
+        return (await matchAcrossCaches(req, true)) || offlineResponse();
       }
     });
     event.respondWith(responsePromise);
