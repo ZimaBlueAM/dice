@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dice-arcade-pwa-20261221040830';
+const CACHE_VERSION = 'dice-arcade-pwa-20261221041429';
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
 const STALE_PRUNE_DEBOUNCE_MS = 12000;
@@ -103,8 +103,17 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith('dice-arcade-pwa-') && k !== ASSET_CACHE).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter(
+              (k) =>
+                (k.startsWith('dice-arcade-pwa-') && k !== ASSET_CACHE) ||
+                (k.startsWith('voidwalker-media-') && k !== VOIDWALKER_MEDIA_CACHE)
+            )
+            .map((k) => caches.delete(k))
+        )
       )
+      .then(() => pruneStaleMediaCache())
       .then(() => self.clients.claim())
   );
 });
@@ -135,6 +144,33 @@ self.addEventListener('fetch', (event) => {
     url.searchParams.has('t') ||
     url.searchParams.has('import')
   ) {
+    return;
+  }
+
+  // Content-hashed Voidwalker pixel atlases, portraits, manifests & rigs ('?v=<sha12>'):
+  // Lock-free Immutable Cache-First on exact '?v=' match (no hot-path key scans, standard HTTP cache reuse).
+  // Stale '?v=' versions are swept asynchronously via debounced background batch pruning.
+  if (
+    (relPath.startsWith('assets/voidwalker/') || relPath.startsWith('icons/')) &&
+    url.searchParams.has('v')
+  ) {
+    let bgWrite = null;
+    const responsePromise = caches.open(VOIDWALKER_MEDIA_CACHE).then(async (cache) => {
+      latestVersionByPath.set(url.pathname, url.search);
+      const exact = await cache.match(req);
+      if (exact) return exact;
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const copy = res.clone();
+        bgWrite = cache
+          .put(req, copy)
+          .then(() => scheduleStaleMediaPrune())
+          .catch(() => {});
+      }
+      return res;
+    });
+    event.respondWith(responsePromise);
+    event.waitUntil(responsePromise.then(() => bgWrite).catch(() => {}));
     return;
   }
 
