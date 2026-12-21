@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'vw-09642e4d49c7';
+const CACHE_VERSION = 'vw-3a23e3888940';
 const SHELL_CACHE = `vw-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = 'vw-assets-v1';
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
