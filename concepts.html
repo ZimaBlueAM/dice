@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>Voidwalker · Quiet Luxury Lookbook 角色设定画廊</title>
+    <style>
+      :root {
+        --bg: #0b0d12;
+        --surface: #131722;
+        --surface-2: #1a2030;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #eef1f7;
+        --muted: #98a2b3;
+        --gold: #e7c27d;
+        --accent: #6ce5c2;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.55;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(11, 13, 18, 0.94);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--gold);
+      }
+      .brand small {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      .play-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #111319;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 18px 14px 64px;
+      }
+      .intro {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+      .intro h1 {
+        margin: 0 0 8px;
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      .intro p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .pill {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 28px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title::before {
+        content: "";
+        width: 4px;
+        height: 16px;
+        border-radius: 2px;
+        background: var(--gold);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .card-head {
+        padding: 14px 16px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .card-head h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .tag-style {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gold);
+        background: rgba(231, 194, 125, 0.12);
+        border: 1px solid rgba(231, 194, 125, 0.3);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .img-wrap {
+        position: relative;
+        background: #f5f4f0;
+        cursor: zoom-in;
+      }
+      .img-wrap.dark {
+        background: #0d1118;
+      }
+      .img-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .zoom-hint {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(11, 13, 18, 0.78);
+        color: #fff;
+        pointer-events: none;
+      }
+      .meta-grid {
+        padding: 14px 16px 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+      .meta-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .meta-box label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+      .meta-box div {
+        font-size: 13px;
+        color: var(--text);
+      }
+      .meta-box code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--accent);
+      }
+      .proof-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 16px;
+      }
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        background: rgba(6, 8, 12, 0.96);
+        display: none;
+        flex-direction: column;
+      }
+      .lightbox.open {
+        display: flex;
+      }
+      .lightbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--gold);
+      }
+      .lightbox-close {
+        background: var(--surface-2);
+        color: #fff;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .lightbox-body {
+        flex: 1;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .lightbox-body img {
+        max-width: none;
+        width: min(1600px, 185vw);
+        height: auto;
+        border-radius: 8px;
+      }
+      @media (min-width: 900px) {
+        .lightbox-body img {
+          width: auto;
+          max-width: 96vw;
+          max-height: 88vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        VOIDWALKER · LOOKBOOK 精细设定画廊 V7
+        <small>01 号真 61.2% 超模大长腿标杆版 · 拔吸管吹珍珠 / 火焰碳纤滑板 / 600mm 大白炮 / 女版 T 拉杆箱</small>
+      </div>
+      <a class="play-btn" href="/">进入实机试玩 →</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>V7 标杆定型：01 号真 61.2% 超长腿比例实校（腿长再实拉 +30%！）</h1>
+        <p>已锁定 <strong>01 号「SKIMS × Veilance 拔吸管吹珍珠辣妹」</strong>作为全队最高审美标杆！用几何比例底图直接重绘突破了生图模型默认 48% 腿长的上限，把真实裆底到鞋底的腿长硬拉到<strong>全身高度的 61.2%</strong>（零虚假刻度尺，纯靠真实骨骼比例拉出肉感大腿 + 超修长小腿）；若这个腿长比例确认达标，02~04 与后续角色将全部锁死同一套 61%+ 真长腿骨骼模板！</p>
+        <div class="pill-row">
+          <span class="pill">实测 61.2% 真长腿比（+30%）</span>
+          <span class="pill">肉感饱满大腿 · 超修长小腿</span>
+          <span class="pill">0 高跟鞋 · 0 丝袜</span>
+          <span class="pill">单吸管吹珍珠 · 精细结构特写</span>
+        </div>
+      </section>
+
+      <div class="section-title">一、V7 标杆定型 &amp; 精细化 4 联设定图（点击任意图片放大细看）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>01 · 【全队标杆 V7】魅惑女 · SKIMS × Veilance × 61.2% 真长腿 × 拔吸管吹珍珠</h2>
+          <span class="tag-style">V7 真 61.2% 超长腿标杆 · Salomon XT-6</span>
+        </div>
+        <div class="img-wrap" data-zoom="01 · V7 标杆版：实测 61.2% 超模真长腿 × SKIMS × Veilance × 拔吸管吹珍珠" data-src="/assets/voidwalker/concepts/lb_v7_01_boba_ultralong.jpg?v=7">
+          <img src="/assets/voidwalker/concepts/lb_v7_01_boba_ultralong.jpg?v=7" alt="01 V7 真61.2%超长腿标杆版 拔吸管吹珍珠 4联设定" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>真 61.2% 腿身比（实测较 V6 再拉长 +30%）</label>
+            <div>实测头顶到鞋底 677px 中裆底以下腿长占 <strong>61.2%</strong>（真 10.5 头身超模比例）：丰满肉感上大腿平滑过渡到极度修长紧致的小腿与脚踝（100% 裸腿，零丝袜零高跟）+ SKIMS 深咖高叉连体衣 + Veilance 骨白滑肩短壳 + Salomon XT-6</div>
+          </div>
+          <div class="meta-box">
+            <label>精准生活化动作机制（附道具特写）</label>
+            <div><strong>一手托着拔空吸管口的 1L 冰珍奶杯，另一手把单根粗吸管横向衔在唇边，轻鼓两颊吹出高速黑曜珍珠弹与焦糖金音爆环</strong>（杯内严格无第二根吸管！）</div>
+          </div>
+          <div class="meta-box">
+            <label>预置手势牵引 &amp; 空手待机</label>
+            <div>超能力手势：<code>cup_hold_offhand</code>（托杯）+ <code>straw_blowpipe_aim</code>（单手持吸管吹射）<br />空手待机：<code>casual_hip_pose</code>（单手插兜露肩）</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>02 · 魅惑健美辣妹 · Descente × Balenciaga 3XL × 碳纤火焰滑板</h2>
+          <span class="tag-style">Descente · Balenciaga 3XL · 碳纤机能滑板</span>
+        </div>
+        <div class="img-wrap" data-zoom="02 · Descente × Balenciaga 3XL × 10头身健美长腿 × 碳纤机能火焰滑板（砍掉雨伞）" data-src="/assets/voidwalker/concepts/lb_v6_02_skateboard_descente.jpg?v=6">
+          <img src="/assets/voidwalker/concepts/lb_v6_02_skateboard_descente.jpg?v=6" alt="02 Descente x Balenciaga 碳纤火焰滑板 4联精细设定" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>10 头身健美长腿 + 精细穿搭细节</label>
+            <div>10 头身健美修长裸腿（紧致大腿线条 + 超长小腿 + 马甲线，零丝袜）；过腰高马尾 + 金属发环 + 冰银色 Balenciaga 立体充绒短廓形羽绒 + NikeSKIMS 镂空运动背心与银滚边热裤 + 精细绑带 Balenciaga 3XL</div>
+          </div>
+          <div class="meta-box">
+            <label>全新大件器物（取代雨伞 · 附滑板结构图）</label>
+            <div><strong>定制碳纤 × 亮银合金街式机能滑板</strong>（黑/银/烈橙几何板底 + 精密铝合金桥 + 炽橙发光聚氨酯轮），高速腾空甩板借动能摩擦迸发金橙火花弧刃与音爆气浪</div>
+          </div>
+          <div class="meta-box">
+            <label>预置手势牵引 &amp; 空手待机</label>
+            <div>超能力手势：<code>skate_kick_launch</code>（踏板甩射/滞空回旋）+ <code>one_hand_board_carry</code>（单手夹板）<br />空手待机：<code>casual_weight_shift</code>（健美站姿移重心）</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>03 · 飒爽女版 T · LEMAIRE × nanamica × 600mm 大白炮长焦大相机</h2>
+          <span class="tag-style">LEMAIRE · nanamica · ROA · 600mm f/4 大白炮</span>
+        </div>
+        <div class="img-wrap" data-zoom="03 · LEMAIRE × nanamica 飒爽女T × 10头身超长腿 × 600mm f/4 大白炮长焦大相机" data-src="/assets/voidwalker/concepts/lb_v6_03_telephoto_t_girl.jpg?v=6">
+          <img src="/assets/voidwalker/concepts/lb_v6_03_telephoto_t_girl.jpg?v=6" alt="03 LEMAIRE x nanamica 600mm大白炮 4联精细设定" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>10 头身超长比例 + 精细裁缝细节</label>
+            <div>高腰深双褶阔腿机能长裤拉出 60% 超模腿身比；炭黑削边短发 + 铂银挑染刘海 + 叠戴银耳骨夹 + 锁骨细银链；深咖双排扣牛角扣短风衣 + 标志黑皮 LEMAIRE 羊角包 + ROA Vibram 机能鞋</div>
+          </div>
+          <div class="meta-box">
+            <label>标志性大件超能力器物（附 600mm 镜头特写）</label>
+            <div><strong>600mm f/4 体育级珍珠白红圈超长焦大炮单反</strong>（滚花变焦环 + 三脚架云台脚 + 碳纤遮光罩），双手托举端拍，快门爆裂出棱镜时空定格碎片与金色光圈环</div>
+          </div>
+          <div class="meta-box">
+            <label>预置手势牵引 &amp; 空手待机</label>
+            <div>超能力手势：<code>two_hand_heavy_cradle</code>（双手专业托举长焦大炮）<br />空手待机：<code>casual_look_around</code>（单手插兜冷淡回眸）</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>04 · 飒爽女版 T · Goldwin × Veilance × 全尺寸 Rimowa 铝镁拉杆箱</h2>
+          <span class="tag-style">女版 T · Goldwin · Veilance · ACS Pro · 铝镁拉杆箱</span>
+        </div>
+        <div class="img-wrap" data-zoom="04 · 第二位飒爽女版T · Goldwin × Veilance × 10头身健美长腿 × 全尺寸 Rimowa 铝镁拉杆箱" data-src="/assets/voidwalker/concepts/lb_v6_04_rimowa_t_girl.jpg?v=6">
+          <img src="/assets/voidwalker/concepts/lb_v6_04_rimowa_t_girl.jpg?v=6" alt="04 女版T Goldwin x Veilance 铝镁拉杆箱 4联精细设定" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>女版 T 气质 + 10 头身健美修长腿</label>
+            <div>第二位清冷飒爽女版 T：狼尾黑发 + 后颈灰银挑染 + 钛钢腕表与银镯；四视角严格统一的冰岩灰超短机能壳（挽袖露紧致小臂）+ Fidlock 磁吸斜胸带 + 立体膝褶高腰修身黑机能裤（60% 腿身比）+ Salomon ACS Pro</div>
+          </div>
+          <div class="meta-box">
+            <label>标志性大件超能力器物（附拉杆箱特写）</label>
+            <div><strong>全尺寸竖条纹拉丝银 Rimowa 铝镁合金拉杆箱</strong>（铆钉防撞护角 + 金属 TSA 锁扣 + 四轮万向轮 + 伸缩金属拉杆），单手拽杆抡动、箱缝迸发冰蓝引力场与空间棱镜薄刃</div>
+          </div>
+          <div class="meta-box">
+            <label>预置手势牵引 &amp; 空手待机</label>
+            <div>超能力手势：<code>one_hand_suitcase_hang</code>（拉杆/提手单手抡箱）+ <code>heavy_carry_swing</code>（重挥破防）<br />空手待机：<code>casual_idle_breath</code>（冷静抱臂/抬腕看表）</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-title">二、已上线 cyberalive.com 的 P0 实机验收截图</div>
+      <div class="proof-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>#597 绯丝 · 三层胸臀软体物理 4× 放大对比</h2>
+            <span class="tag-style">胸 2.37px / 臀 1.85px · 零穿模</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#597 三层耦合胸臀软体物理 4x 放大对比（含 ON/OFF 差分）" data-src="/assets/voidwalker/concepts/proof_597_softbody.png">
+            <img src="/assets/voidwalker/concepts/proof_597_softbody.png" alt="#597 软体物理验证图" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>安福路清爽街景实机（iPhone 120Hz）</h2>
+            <span class="tag-style">0 火柴人 NPC · 滑步 0.03% · p50=2.2ms</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="cyberalive.com 实机安福路清爽街景" data-src="/assets/voidwalker/concepts/proof_clean_city.png">
+            <img src="/assets/voidwalker/concepts/proof_clean_city.png" alt="安福路清爽街景实机截图" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-title">三、#597 脚步接地 &amp; 翻滚实测对比（iPhone 390×844 · 120Hz 实机验收）</div>
+      <article class="card">
+        <div class="card-head">
+          <h2>#597 绯丝 · 单指轻划翻滚 0..480ms 实机 6 联帧 + 5 槽 GPU 残影</h2>
+          <span class="tag-style">16向×12帧 p0 · 12/12 帧 · 5 残影 · 0 报错</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#597 绯丝 实机单指轻划翻滚 0..480ms（12/12 帧 · 5 GPU 残影 · 零回退）" data-src="/assets/voidwalker/concepts/feisi_597_live_roll_strip.png?v=1">
+          <img src="/assets/voidwalker/concepts/feisi_597_live_roll_strip.png?v=1" alt="#597 实机单指翻滚 6 联对比条" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>脚步接地 &amp; 急停实测（p0 全常驻）</label>
+            <div><code>pistol_walk</code> / <code>pistol_run</code> 均为 <code>16d×12f</code>（实测 <code>12/12</code> 帧全出、滑步 <code>0.00%</code>、CL-1 步幅误差 <code>1.59% / 1.70%</code>），松手即锁 <code>gun_brake</code>（<code>19</code> 帧、待机滑行 <code>0.00px</code>、停距 <code>2.61px</code>）</div>
+          </div>
+          <div class="meta-box">
+            <label>翻滚闪避可读性（ZZZ / Hades 低姿肩滚）</label>
+            <div>修复 <code>heroMotionSlot</code> 后 <code>31/31</code> 帧 <code>100%</code> 锁定 <code>roll</code>（零 <code>gun_run</code> 回退），配 5 槽零 GC GPU 缓存残影 + 1px 速度线 + 起跳/落地微尘</div>
+          </div>
+          <div class="meta-box">
+            <label>iPhone 120Hz 性能回归门禁</label>
+            <div><code>calm3</code> <code>p50=3.0–3.35ms</code>（<code>85%</code> 满足 120Hz），<code>stress100</code> 命中率 <code>98.7%</code>，<code>putImageDataMain=0</code>，<code>0</code> 报错</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="proof-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>#597 实机走跑接地 6 联帧（1px 青色地线）</h2>
+            <span class="tag-style">12/12 帧 · 5 次落脚微尘 · 0% 滑步</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#597 绯丝 安福路实机 Walk + Run 脚步接地 6 联帧（1px 青色地线对齐靴底）" data-src="/assets/voidwalker/concepts/feisi_597_live_walk_run_strip.png?v=1">
+            <img src="/assets/voidwalker/concepts/feisi_597_live_walk_run_strip.png?v=1" alt="#597 实机走跑接地 6 联帧" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>#597 翻滚 16向×12帧 4 方向动作拆解表</h2>
+            <span class="tag-style">蓄力前扑 → 低姿肩滚 → 滑步稳落</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#597 绯丝 16d×12f 低姿翻滚动作拆解表（东/东南/南/西 2x 放大）" data-src="/assets/voidwalker/concepts/feisi_597_roll_action_proof.png?v=1">
+            <img src="/assets/voidwalker/concepts/feisi_597_roll_action_proof.png?v=1" alt="#597 翻滚 12 帧动作拆解表" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>#597 走 / 跑 / 急停 32 帧像素级接地校核表</h2>
+            <span class="tag-style">pistol_walk 12f · pistol_run 12f · gun_brake 8f</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#597 绯丝 走/跑/急停 像素级 1px 地线校核表（minY=0.000m）" data-src="/assets/voidwalker/concepts/feisi_597_gait_grounding_proof.png?v=1">
+            <img src="/assets/voidwalker/concepts/feisi_597_gait_grounding_proof.png?v=1" alt="#597 走跑急停像素接地校核表" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+      <div class="lightbox-bar">
+        <span id="lb-title">预览</span>
+        <button class="lightbox-close" id="lb-close" type="button">关闭 ✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lb-img" src="" alt="" />
+      </div>
+    </div>
+
+    <script>
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lb-img');
+      const lbTitle = document.getElementById('lb-title');
+      document.querySelectorAll('[data-zoom]').forEach((el) => {
+        el.addEventListener('click', () => {
+          lbImg.src = el.getAttribute('data-src');
+          lbTitle.textContent = el.getAttribute('data-zoom');
+          lb.classList.add('open');
+        });
+      });
+      document.getElementById('lb-close').addEventListener('click', () => lb.classList.remove('open'));
+      lb.addEventListener('click', (e) => {
+        if (e.target === lb || e.target.classList.contains('lightbox-body')) lb.classList.remove('open');
+      });
+    </script>
+  </body>
+</html>
