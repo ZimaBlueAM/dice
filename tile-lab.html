@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d121d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Voidwalker · 地表生态实验室 V2.1</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101521'/%3E%3Cpolygon points='16,6 26,11 16,16 6,11' fill='%234e5f53'/%3E%3Cpolygon points='6,11 16,16 16,24 6,19' fill='%233a4154'/%3E%3Cpolygon points='26,11 16,16 16,24 26,19' fill='%238c877c'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #0c1018;
+        --panel: #141b28;
+        --panel-hi: #1c2638;
+        --well: #1b2434;
+        --line: #283449;
+        --line-hi: #3f5273;
+        --text: #eef3fb;
+        --text-soft: #cbd6e8;
+        --muted: #9aa9c2;
+        --accent: #5eead4;
+        --accent-bg: rgba(94, 234, 212, 0.12);
+        --gold: #e0b672;
+        --sky: #7dd3fc;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      }
+      button, input { font-family: inherit; }
+      a { color: inherit; text-decoration: none; }
+      canvas {
+        display: block;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: -webkit-crisp-edges;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: calc(46px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: rgba(12, 16, 24, 0.95);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px rgba(94, 234, 212, 0.65);
+        flex-shrink: 0;
+      }
+      .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .pill {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(94, 234, 212, 0.38);
+        color: var(--accent);
+        background: rgba(94, 234, 212, 0.08);
+        white-space: nowrap;
+      }
+      .nav-link {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 7px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: var(--text-soft);
+        white-space: nowrap;
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 12px 12px calc(32px + env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .tab-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 9px;
+        padding: 8px 6px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tab-btn.active {
+        background: var(--panel-hi);
+        border-color: rgba(94, 234, 212, 0.45);
+        color: var(--accent);
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        min-width: 0;
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 700;
+        flex-wrap: wrap;
+      }
+      .sub-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+      .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .badge {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--panel-hi);
+        border: 1px solid var(--line);
+        color: var(--text-soft);
+        white-space: nowrap;
+      }
+      .badge.ok { color: var(--accent); border-color: rgba(94, 234, 212, 0.35); background: rgba(94, 234, 212, 0.08); }
+      .badge.gold { color: var(--gold); border-color: rgba(224, 182, 114, 0.38); background: rgba(224, 182, 114, 0.08); }
+
+      .chip-group { display: flex; flex-wrap: wrap; gap: 5px; }
+      .cat-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+      .cat-label { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--well);
+        color: var(--text-soft);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .chip.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+      .swatch-dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+      .btn {
+        border: 1px solid var(--line-hi);
+        background: var(--panel-hi);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 5px 9px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+      .btn-sm { padding: 4px 8px; font-size: 11px; }
+      .btn-gold.active { background: rgba(224,182,114,0.16); border-color: var(--gold); color: var(--gold); }
+
+      .tab-panel { display: none; flex-direction: column; gap: 12px; }
+      .tab-panel.active { display: flex; }
+
+      .atlas-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; }
+      .canvas-frame {
+        background: #293347;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+      }
+      .canvas-frame canvas.atlas-patch { width: 100%; max-width: 340px; height: auto; aspect-ratio: 340 / 248; border-radius: 6px; border: 1px solid var(--line-hi); }
+      .canvas-frame canvas.cross-section { width: 100%; height: auto; aspect-ratio: 420 / 176; border-radius: 6px; border: 1px solid var(--line-hi); }
+      .layer-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; width: 100%; }
+      .layer-toggle {
+        display: flex; align-items: center; gap: 6px;
+        padding: 5px 8px; border-radius: 8px;
+        border: 1px solid var(--line); background: var(--well);
+        color: var(--text-soft); font-size: 11px; cursor: pointer; text-align: left;
+      }
+      .layer-toggle.on { border-color: rgba(94,234,212,0.42); background: rgba(94,234,212,0.08); color: var(--text); }
+      .layer-code { font-family: ui-monospace, monospace; font-weight: 700; color: var(--accent); font-size: 10.5px; flex-shrink: 0; }
+
+      .prim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-bottom: 12px; }
+      .prim-card { display: flex; align-items: center; gap: 9px; background: var(--well); border: 1px solid var(--line); border-radius: 9px; padding: 7px; }
+      .prim-card canvas { width: 48px; height: 48px; border-radius: 6px; border: 1px solid var(--line-hi); flex-shrink: 0; }
+      .prim-name { font-size: 11.5px; font-weight: 700; }
+      .prim-meta { font-size: 10px; color: var(--accent); font-family: ui-monospace, monospace; }
+      .prim-desc { font-size: 10.5px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+
+      .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; }
+      .swatch-item { display: flex; align-items: center; gap: 7px; background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; }
+      .swatch-box { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+      .swatch-text { font-size: 10.5px; line-height: 1.25; min-width: 0; }
+      .swatch-key { color: var(--text-soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .swatch-hex { font-family: ui-monospace, monospace; font-size: 10px; color: var(--muted); }
+      .swatch-luma { font-family: ui-monospace, monospace; font-size: 9.5px; color: var(--accent); }
+
+      .seam-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+      .seam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+      .seam-card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+      .seam-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+      .seam-title { font-size: 12.5px; font-weight: 700; }
+      .seam-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+      .seam-card canvas { width: 100%; height: auto; aspect-ratio: 280 / 184; border-radius: 7px; border: 1px solid var(--line-hi); }
+
+      .sandbox-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .sandbox-canvas-wrap { background: #293347; border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+      .sandbox-canvas-wrap canvas { width: 100%; max-width: 562px; height: auto; aspect-ratio: 560 / 396; border-radius: 6px; border: 1px solid var(--line-hi); cursor: crosshair; touch-action: none; }
+      .slider-box { width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+      .slider-box label { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
+      .slider-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .callout { font-size: 11px; line-height: 1.45; color: var(--text-soft); background: rgba(125,211,252,0.08); border: 1px solid rgba(125,211,252,0.28); border-radius: 8px; padding: 7px 9px; }
+      .brush-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 4px; }
+      .brush-btn { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--well); color: var(--text-soft); font-size: 11px; font-weight: 600; cursor: pointer; min-width: 0; text-align: left; }
+      .brush-btn span.lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brush-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+      .controls-stack { display: flex; flex-direction: column; gap: 10px; }
+      .ctl-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+      .status-bar { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--muted); font-family: ui-monospace, monospace; }
+      .split-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 8px; }
+      .split-box { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 10.5px; }
+      .split-box strong { display: block; color: var(--accent); font-size: 10px; margin-bottom: 2px; }
+
+      .dualgrid-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; }
+      .dg-cell { background: var(--well); border: 1px solid var(--line); border-radius: 7px; padding: 5px 4px; text-align: center; font-family: ui-monospace, monospace; font-size: 10px; color: var(--text-soft); }
+      .dg-glyph { font-size: 11px; line-height: 1.15; letter-spacing: 1px; color: var(--accent); margin-bottom: 2px; }
+
+      @media (max-width: 860px) { .atlas-grid, .sandbox-layout { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 480px) {
+        .pill { display: none; }
+        .tab-btn { font-size: 11px; padding: 7px 4px; }
+        .seam-grid { grid-template-columns: minmax(0, 1fr); }
+        .layer-toggles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .layer-toggle:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .prim-grid { grid-template-columns: minmax(0, 1fr); }
+        .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .brush-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .split-info { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="dot"></span><span>Voidwalker · 地表生态实验室 V2.1</span></div>
+      <div class="header-actions">
+        <span class="pill" id="header-pill">22 生态 · 2:1 等距 · 7 层</span>
+        <a class="nav-link" href="./library.html">总库</a>
+        <a class="nav-link" href="./review.html">验收</a>
+      </div>
+    </header>
+
+    <main>
+      <nav class="tabs" role="tablist" aria-label="实验室模块">
+        <button class="tab-btn active" data-tab="atlas" role="tab" aria-selected="true">1 · 图鉴与解剖</button>
+        <button class="tab-btn" data-tab="seams" role="tab" aria-selected="false">2 · 封边矩阵</button>
+        <button class="tab-btn" data-tab="sandbox" role="tab" aria-selected="false">3 · 等距沙盘</button>
+      </nav>
+
+      <!-- TAB 1: Biome Atlas -->
+      <section id="tab-atlas" class="tab-panel active" role="tabpanel">
+        <div class="card">
+          <div class="card-title">
+            <span>22 种通用原子地表生态（对齐安福路 17.05.18 沉稳色板 · 零建筑）</span>
+            <span class="meta-row">
+              <span class="badge ok">0% #000000 · L ≥ 46</span>
+              <span class="badge gold">2:1 等距默认</span>
+              <span class="badge">连续 FBM 天气层</span>
+            </span>
+          </div>
+          <div id="atlas-biome-picker"></div>
+        </div>
+
+        <div class="atlas-grid">
+          <div class="card">
+            <div class="card-title">
+              <span id="atlas-active-title">农田/耕地 · farmland_crop</span>
+              <div class="meta-row">
+                <button class="btn btn-sm active" id="atlas-proj-iso">2:1 等距</button>
+                <button class="btn btn-sm" id="atlas-proj-ortho">1:1 正交</button>
+                <button class="btn btn-sm" id="atlas-seed-btn">换种子</button>
+              </div>
+            </div>
+            <div class="meta-row" style="margin-bottom: 8px;" id="atlas-variant-row"></div>
+            <div class="meta-row" style="margin-bottom: 8px;">
+              <button class="btn btn-sm btn-gold active" id="atlas-stack-toggle">上方堆叠物: 开 (作物/草/芦苇)</button>
+              <span class="meta-row" id="atlas-modifier-row"></span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="atlas-patch-canvas" class="atlas-patch" width="340" height="248"></canvas>
+              <div class="status-bar">
+                <span id="atlas-patch-meta">4×4 连通块 · 2:1 等距</span>
+                <button class="btn btn-sm" id="atlas-context-toggle">邻接缝预览: 关</button>
+              </div>
+            </div>
+            <div class="split-info">
+              <div class="split-box"><strong>L0 纯基底土壤/地面</strong><span id="atlas-base-desc">-</span></div>
+              <div class="split-box"><strong>L+2 精灵堆叠上方物</strong><span id="atlas-stack-desc">-</span></div>
+            </div>
+            <p class="sub-label" id="atlas-biome-notes" style="margin: 8px 0 0; line-height: 1.45;"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>7 层垂直堆叠解剖（L-3 地下 → L+3 连续天气）</span>
+              <div class="meta-row">
+                <button class="btn btn-sm" id="layers-all-btn">全开</button>
+                <button class="btn btn-sm" id="layers-under-btn">仅水下/地下</button>
+                <button class="btn btn-sm" id="layers-surface-btn">仅地表</button>
+              </div>
+            </div>
+            <div class="canvas-frame" style="margin-bottom: 10px;">
+              <canvas id="atlas-cross-canvas" class="cross-section" width="420" height="176"></canvas>
+              <div class="status-bar">
+                <span>地下↔地上剖面图（关闭「上方堆叠物」可直看裸基底）</span>
+                <span id="cross-underground-tag">L-3: irrigation_drain</span>
+              </div>
+            </div>
+            <div class="layer-toggles" id="atlas-layer-toggles"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>拆分原件清单（2–4 个可复用原子像素原件 + BT.601 亮度审计）</span>
+            <span class="badge ok" id="atlas-luma-summary">MIN L = -- · PASS</span>
+          </div>
+          <div class="prim-grid" id="atlas-prim-grid"></div>
+          <div class="swatch-grid" id="atlas-swatch-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Dual-Grid 16 态半格转角索引（配合连续 FBM 边界抖动）</span>
+            <span class="sub-label">bit0=TL, bit1=TR, bit2=BR, bit3=BL</span>
+          </div>
+          <div class="dualgrid-strip" id="dualgrid-strip"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Seam Gallery -->
+      <section id="tab-seams" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="seam-toolbar">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">19 组全球衔接封边矩阵（连续 FBM 积雪/雨洼/落叶 · 零方形白贴片）</div>
+              <div class="sub-label" style="margin-top: 2px;">默认 2:1 等距视角 · 可切 1:1 正交 Dual-Grid 与硬切对比</div>
+            </div>
+            <div class="meta-row">
+              <button class="btn btn-sm active" id="seam-proj-iso">2:1 等距</button>
+              <button class="btn btn-sm" id="seam-proj-ortho">1:1 正交</button>
+              <button class="btn btn-sm active" id="seam-mode-dg">封边与落差: 开</button>
+              <button class="btn btn-sm" id="seam-mode-raw">纯硬切对比</button>
+            </div>
+          </div>
+          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <button class="btn btn-sm btn-gold active" id="seam-stack-toggle">上方堆叠物: 开</button>
+            <div class="meta-row" id="seam-sidewalk-variants"></div>
+            <div class="meta-row" id="seam-farmland-variants"></div>
+            <div class="meta-row" id="seam-modifiers"></div>
+          </div>
+        </div>
+        <div class="seam-grid" id="seam-grid"></div>
+      </section>
+
+      <!-- TAB 3: Live Sandbox -->
+      <section id="tab-sandbox" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-title">
+            <span>6 套全球地面预设（14×14 零建筑 · 默认 2:1 等距雨夜安福路画风）</span>
+            <span class="sub-label" id="sandbox-preset-desc">-</span>
+          </div>
+          <div class="chip-group" id="sandbox-preset-bar"></div>
+        </div>
+
+        <div class="sandbox-layout">
+          <div class="sandbox-canvas-wrap">
+            <canvas id="sandbox-canvas" width="560" height="396" aria-label="14x14 可绘制地表沙盘"></canvas>
+            <div class="status-bar">
+              <span id="sandbox-stats">14×14 · 2:1 等距</span>
+              <span id="sandbox-hover">点击或拖动任意菱形绘制</span>
+            </div>
+            <div class="slider-box">
+              <label for="xray-slider">
+                <span>地下透视 (X-Ray 剥离地表 · 显示地铁箱涵/暗管/树根)</span>
+                <span id="xray-val" style="color: var(--accent); font-family: ui-monospace, monospace;">0%</span>
+              </label>
+              <input id="xray-slider" type="range" min="0" max="100" value="0" />
+            </div>
+          </div>
+
+          <div class="card controls-stack">
+            <div>
+              <div class="ctl-label">投影视角与几何对比</div>
+              <div class="meta-row">
+                <button class="btn btn-sm active" id="geom-iso-btn">2:1 等距</button>
+                <button class="btn btn-sm" id="geom-ortho-btn">1:1 正交 (调试)</button>
+                <button class="btn btn-sm" id="geom-hex-btn">Hex 六边形对比</button>
+              </div>
+              <div class="callout" id="geom-callout" style="margin-top: 6px;">
+                <strong>2:1 等距视角：</strong>严格 <code>Y/X=0.50</code>，带路缘/石驳岸垂直落差、地下切片剖面、暖琥珀雨夜反光与多层堆叠作物/芦苇/双轨。
+              </div>
+            </div>
+
+            <div>
+              <div class="ctl-label">分层与连续天气叠加开关（零方形白贴片）</div>
+              <div class="meta-row" style="margin-bottom: 6px;">
+                <button class="btn btn-sm btn-gold active" id="sandbox-stack-toggle">上方堆叠物: 开 (剥离看纯基底土)</button>
+              </div>
+              <div class="meta-row" id="sandbox-modifiers"></div>
+              <div class="meta-row" style="margin-top: 6px;">
+                <button class="btn btn-sm active" id="sandbox-foam-btn">浪花/波纹: 开</button>
+                <button class="btn btn-sm active" id="sandbox-warp-btn">落差与封边: 开</button>
+                <button class="btn btn-sm" id="sandbox-seed-btn">重随机种子</button>
+                <button class="btn btn-sm" id="sandbox-reset-btn">恢复预设</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="ctl-label">城市/作物变体 & 标线类型</div>
+              <div class="meta-row" id="sandbox-sidewalk-variants" style="margin-bottom: 5px;"></div>
+              <div class="meta-row" id="sandbox-farmland-variants" style="margin-bottom: 5px;"></div>
+              <div class="meta-row" id="sandbox-marking-kinds"></div>
+            </div>
+
+            <div>
+              <div class="ctl-label">绘制笔刷（22 生态 · 选中「透明叠加标线」可在路面直接叠加）</div>
+              <div class="brush-grid" id="sandbox-brush-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>"use strict";var VWSurface=(()=>{var me=Object.defineProperty;var Ke=Object.getOwnPropertyDescriptor;var Fe=Object.getOwnPropertyNames;var Ne=Object.prototype.hasOwnProperty;var $e=(e,r)=>{for(var a in r)me(e,a,{get:r[a],enumerable:!0})},je=(e,r,a,n)=>{if(r&&typeof r=="object"||typeof r=="function")for(let o of Fe(r))!Ne.call(e,o)&&o!==a&&me(e,o,{get:()=>r[o],enumerable:!(n=Ke(r,o))||n.enumerable});return e};var Ue=e=>je(me({},"__esModule",{value:!0}),e);var Aa={};$e(Aa,{CELL_SIZE_PX:()=>X,DEFAULT_LAYERS:()=>he,DUAL_GRID_CASES:()=>ia,DUAL_GRID_HALF_PX:()=>Je,EDGE_CAP_RULES:()=>ra,FARMLAND_VARIANTS:()=>re,FISH_PALETTE:()=>U,GLOBAL_OVERLAY_MODIFIERS:()=>Q,ISO_TILE_H_DEFAULT:()=>ze,ISO_TILE_W_DEFAULT:()=>Qe,MARKING_KIND_SPECS:()=>na,MARKING_PALETTE:()=>ue,MIN_BT601_LUMA:()=>Se,SANDBOX_GRID_SIZE:()=>q,SEAM_PAIRS:()=>sa,SIDEWALK_VARIANTS:()=>ce,SUBTERRANEAN_PALETTE:()=>P,SURFACE_BIOMES:()=>fe,SURFACE_BIOME_IDS:()=>ta,SURFACE_BIOME_MAP:()=>N,SURFACE_LAYERS:()=>aa,assertColorContract:()=>ea,bt601Luma:()=>Ze,buildSeamDemoGrid:()=>Ma,collectAllPaletteHexes:()=>ya,computeIsoLayout:()=>De,dualGridMask:()=>oa,fbm2D:()=>J,getSandboxPresets:()=>la,hash2D:()=>v,hexToRgb:()=>z,hexToRgba:()=>We,inSurfaceShadow:()=>Oe,isPureBlackHex:()=>Te,isoPixelToUV:()=>Ve,isoToScreen:()=>$,mixHex:()=>xe,mulberry32:()=>ve,puddleReflection:()=>Ae,renderAtomicPrimitive:()=>va,renderBiomeGrid:()=>Ie,renderCrossSection:()=>Za,renderHexGrid:()=>Sa,renderIsometricGrid:()=>ka,resolveSeamRule:()=>le,sampleLeafField:()=>ye,samplePuddleField:()=>Me,sampleSnowField:()=>ne,screenToIsoCell:()=>ga,spawnFishActors:()=>da,stepFishActors:()=>ha,surfaceShadowStep:()=>Ge,valueNoise2D:()=>He});var La=Object.freeze({scene:"anfu_iso",source:"procedural_art",label:"\u5B89\u798F\u8DEF\u3010\u521B\u4F5C\u6837\u677F\u3011",features:["lawn","flowers","footpaths","paving","puddles"],surveyed:!1,georeferenced:!1,bounds:{worldPx:{x0:0,y0:0,x1Exclusive:2600,y1Exclusive:2600,originX:1300,originY:1300},lawnExclusionBandsM:{uMin:7.3,uMax:22.5,vMin:-4.8,vMax:12.5}}}),Ye=0,Pe=1,_e=2,Le=3,qe=4,pe=5;var Re=7;var Xe=11;function ee(e,r){let a=(Math.imul(e,374761393)^Math.imul(r,668265263)^392130893)>>>0;return a=Math.imul(a^a>>>13,1274126177),(a^a>>>16)>>>0}function be(e,r){let a=Math.floor(e),n=Math.floor(r),o=e-a,h=r-n,m=o*o*(3-2*o),u=h*h*(3-2*h),b=(ee(a,n)&255)*(1-u)+(ee(a,n+1)&255)*u,i=(ee(a+1,n)&255)*(1-u)+(ee(a+1,n+1)&255)*u;return b+(i-b)*m}function Ce(e,r,a){let n=r*(a?3.5:2),o=Math.floor(n),h=e*(a?1.98:1.15)+(o&1)*.5,m=Math.floor(h),u=h-m,b=n-o,i=ee(m,o);return u<(a?.053:.033)||b<(a?.105:.06)?_e:!a&&b<.118&&u<.57&&(i&3)===1?pe:a?(i&15)===0?Re:qe:(i&31)===0?pe:Le}function Be(e,r,a,n,o){if(r<.92){let u=be(e*.92,r*2.1)*.0033+be(e*4.2,r*7.3)*64e-5-r;if(u>.055){if(u<.088)return Ye;let b=Math.floor(n);return(ee(Math.floor(a/11),b)&15)===0?o?Xe:pe:u>.2&&(b&3)!==0?o?Re:Le:_e}if(r<.42)return Pe}let h=be(e*.33,r*1.46);return h<35||r>2.29&&r<2.49&&h<125?Pe:_e}var X=32,Je=16,Qe=44,ze=22,Se=46,q=14;function z(e){let r=e.trim().replace(/^#/,"");if(!/^[0-9a-fA-F]{6}$/.test(r))throw new Error(`Invalid 6-digit hex color: ${e}`);return[parseInt(r.slice(0,2),16),parseInt(r.slice(2,4),16),parseInt(r.slice(4,6),16)]}function Ze(e){let[r,a,n]=z(e);return .299*r+.587*a+.114*n}function Te(e){let[r,a,n]=z(e);return r===0&&a===0&&n===0}function We(e,r){let[a,n,o]=z(e);return`rgba(${a},${n},${o},${Math.max(0,Math.min(1,r)).toFixed(3)})`}function xe(e,r,a){let n=Math.max(0,Math.min(1,a)),[o,h,m]=z(e),[u,b,i]=z(r),w=Math.round(o+(u-o)*n),t=Math.round(h+(b-h)*n),l=Math.round(m+(i-m)*n);return`#${w.toString(16).padStart(2,"0")}${t.toString(16).padStart(2,"0")}${l.toString(16).padStart(2,"0")}`}function ea(e,r=Se){return!Te(e)&&Ze(e)>=r}function ve(e){let r=e>>>0;return()=>{r=r+1831565813>>>0;let a=Math.imul(r^r>>>15,1|r);return a=a+Math.imul(a^a>>>7,61|a)^a,((a^a>>>14)>>>0)/4294967296}}function v(e,r,a,n=0){let o=(e^Math.imul(r|0,374761393)^Math.imul(a|0,668265263)^Math.imul(n|0,2147483647))>>>0;return o=Math.imul(o^o>>>13,1274126177)>>>0,o=(o^o>>>16)>>>0,o/4294967296}function He(e,r,a,n=0){let o=Math.floor(r),h=Math.floor(a),m=r-o,u=a-h,b=m*m*(3-2*m),i=u*u*(3-2*u),w=v(e,o,h,n),t=v(e,o+1,h,n),l=v(e,o,h+1,n),f=v(e,o+1,h+1,n);return w+(t-w)*b+(l-w)*i+(w-t-l+f)*b*i}function J(e,r,a,n=3,o=17){let h=0,m=.5,u=1,b=0;for(let i=0;i<n;i+=1)h+=He(e,r*u,a*u,o+i*31)*m,b+=m,m*=.5,u*=2.03;return b>0?h/b:0}function ne(e,r,a,n=0){let o=r*.017+J(e^1051,r*.012,a*.012,2,11)*1.4,h=a*.028+J(e^2204,r*.012,a*.012,2,29)*.9,m=J(e^753,o,h,3,53),u=J(e^1811,r*.055,a*.075,2,97)*.16;return Math.max(0,Math.min(1,m+u+n*.34-.12))}function Me(e,r,a){let n=J(e^410,r*.018,a*.018,2,71)*.9,o=J(e^1490,r*.024+n,a*.028-n*.5,3,131);return Math.max(0,Math.min(1,(o-.38)/.42))}function ye(e,r,a,n=0){let o=J(e^996,r*.026+a*.012,a*.032,3,173),h=v(e^2191,Math.floor(r/3),Math.floor(a/3),211),m=.62-n*.22;return o>m&&h>.72?Math.min(1,(o-m)*2.5+.35):0}var aa=[{id:"L-3",key:"subterranean_void",nameZh:"\u5730\u4E0B\u7A7A\u8154\u4E0E\u7BA1\u5ECA",nameEn:"subterranean_void",descZh:"\u5730\u94C1\u6DF7\u51DD\u571F\u7BB1\u6DB5\u3001\u96E8\u6C34\u6697\u7BA1\u3001\u6DF1\u5C42\u6811\u6839\u4E0E\u542B\u6C34\u5C42\uFF08X-Ray \u4E0E\u7B49\u8DDD\u5256\u9762\u53EF\u89C1\uFF09",depthOrder:-3},{id:"L-2",key:"bed_substrate",nameZh:"\u5E95\u5E8A\u4E0E\u5E95\u571F\u5C42",nameEn:"bed_substrate",descZh:"\u6C34\u4E0B\u6CB3\u5E8A\u7802\u77F3/\u6DE4\u6CE5/\u6447\u66F3\u6C34\u8349\uFF1B\u9646\u5730\u788E\u783E\u4E9A\u8868\u571F strata",depthOrder:-2},{id:"L-1",key:"sub_actors",nameZh:"\u6C34\u4E0B/\u51B0\u4E0B\u751F\u7269",nameEn:"sub_actors",descZh:"\u534A\u900F\u660E\u6C34\u4F53\u4E0E\u900F\u84DD\u51B0\u5C42\u4E0B\u6E38\u52A8\u7684\u50CF\u7D20\u9526\u9CA4/\u6697\u9C7C\u4E0E\u6446\u5C3E\u7269\u7406",depthOrder:-1},{id:"L0",key:"surface_body",nameZh:"\u7EAF\u57FA\u5E95\u571F\u58E4/\u6C34\u4F53",nameEn:"surface_body",descZh:"\u4E25\u683C\u5206\u79BB\u7684\u88F8\u57FA\u5E95\uFF08\u5982 tilled_soil_bed \u8015\u5730\u571F\u5784\u3001\u6CA5\u9752\u677F\u3001\u6C34\u4F53\u4F53\u79EF\uFF09",depthOrder:0},{id:"L+1",key:"edge_cap_and_reflection",nameZh:"\u5C01\u8FB9\u7ACB\u9762\u4E0E\u5012\u5F71",nameEn:"edge_cap_and_reflection",descZh:"4\u20138px \u7B49\u8DDD\u8DEF\u7F18/\u9A73\u5CB8\u5782\u76F4\u9762\u30011\u20132px AO \u6392\u6C34\u6C9F\u4E0E\u6696\u91D1\u5012\u5F71\u5149\u5E26",depthOrder:1},{id:"L+2",key:"atomic_decals_props",nameZh:"\u7CBE\u7075\u5806\u53E0\u4E0A\u65B9\u7269",nameEn:"atomic_decals_props",descZh:"2\u20136 \u5C42\u5782\u76F4\u5207\u7247\u5806\u53E0\u7684\u4F5C\u7269\u3001\u82A6\u82C7\u3001\u8349\u7C07\u3001\u6795\u6728\u53CC\u8F68\u3001\u4E95\u76D6\u4E0E\u843D\u53F6",depthOrder:2},{id:"L+3",key:"surface_fx",nameZh:"\u8FDE\u7EED\u5929\u6C14\u4E0E\u52A8\u6001",nameEn:"surface_fx",descZh:"\u8DE8\u683C\u8FDE\u7EED FBM \u79EF\u96EA/\u96E8\u6D3C/\u843D\u53F6\u5E26\u30012:1 \u692D\u5706\u6C34\u6CE2\u3001\u96E8\u4E1D\u4E0E\u6676\u7C92\u95EA\u70C1",depthOrder:3}],he={"L-3":!0,"L-2":!0,"L-1":!0,L0:!0,"L+1":!0,"L+2":!0,"L+3":!0},ra={hard_curb:{id:"hard_curb",nameZh:"\u786C\u5207\u7ACB\u9762\u8DEF\u7F18",nameEn:"hard_curb",descZh:"\u950B\u5229 1\xD71 \u50CF\u7D20\u8FB9 + 4\u20138px \u5782\u76F4\u77F3\u6750/\u6DF7\u51DD\u571F\u9A73\u5CB8\u4FA7\u58C1 + 1\u20132px AO \u6392\u6C34\u6C9F",appliesTo:"\u6CA5\u9752 \u2194 \u4EBA\u884C\u9053 \u2194 \u5E7F\u573A \u2194 \u7801\u5934/\u6CB3\u9053\u9A73\u5CB8 / \u5DE5\u4E1A\u5806\u573A",badgeColor:"#98a6bd"},organic_soil:{id:"organic_soil",nameZh:"\u81EA\u7136\u67D4\u8FB9\u4E0E\u571F\u80A9",nameEn:"organic_soil",descZh:"16 \u6001 Dual-Grid \u534A\u683C\u8F6C\u89D2 + \u786E\u5B9A\u6027 FBM \u566A\u58F0\u8FB9\u754C\u6296\u52A8 + \u6E7F\u6697\u571F\u80A9\u8FC7\u6E21",appliesTo:"\u88F8\u571F \u2194 \u8349\u576A \u2194 \u91CE\u8349 \u2194 \u6797\u5730 \u2194 \u788E\u77F3 \u2194 \u6C99\u6F20/\u6208\u58C1/\u519C\u7530",badgeColor:"#7a9e74"},shoreline_foam:{id:"shoreline_foam",nameZh:"\u9636\u68AF\u6C34\u6DF1\u4E0E\u6D6A\u6CAB",nameEn:"shoreline_foam",descZh:"\u94A2\u9752\u9636\u68AF\u6E10\u53D8 + \u6F6E\u6E7F\u6697\u6C99\u5E26 + \u52A8\u6001\u62CD\u5CB8\u767D\u6CAB\u4E0E\u51B0\u7F18\u971C\u8FB9",appliesTo:"\u6DF1\u6D77 \u2194 \u6D45\u6C34 \u2194 \u6E7F\u5730 \u2194 \u51B0\u9762 \u2194 \u6C99\u6EE9 \u2194 \u7901\u77F3\u5CA9\u58C1",badgeColor:"#6ab4c7"},creeping_overhang:{id:"creeping_overhang",nameZh:"\u690D\u88AB\u8D8A\u754C\u4FB5\u8680\u7F1D",nameEn:"creeping_overhang",descZh:"\u5728\u786C\u8D28\u62FC\u7F1D\u4E0A\u53E0 1\u20133px \u7070\u6A44\u6984\u8D8A\u754C\u8349\u7C07\u4E0E\u6D6E\u5C18\uFF0C\u7834\u9664\u8D34\u7816\u751F\u786C\u611F",appliesTo:"\u8349\u576A/\u91CE\u8349/\u6797\u5730 \u2194 \u4EBA\u884C\u9053 / \u6CA5\u9752 / \u5F39\u683C\u8DEF / \u94C1\u8F68\u9053\u781F",badgeColor:"#bfa060"}},P={vaultBg:"#272f42",concreteWall:"#4b556b",concreteTop:"#69748c",concreteShadow:"#323a4f",railSteel:"#97a6bd",tunnelGlow:"#cfa25d",pipeBody:"#5d6f87",pipeHighlight:"#889cb5",pipeCollar:"#404c61",clayPipe:"#7d5949",clayLight:"#a17660",rootDark:"#4a3d35",rootMid:"#635042",rootLight:"#7d6654",subsoilA:"#493f38",subsoilB:"#3b3430",bedrockA:"#3b4254",bedrockB:"#4f576d",aquiferWater:"#3c687d",siltDark:"#38464c"},U={koiOrange:"#c97249",koiOrangeHi:"#e39d6d",koiGold:"#c9a653",koiCream:"#ded8ca",slateCarp:"#365466",slateCarpHi:"#5a7e91",iceShadow:"#325166",iceShadowHi:"#4e7791",seagrassDark:"#31574e",seagrassMid:"#447060",seagrassLight:"#639179",bubbleRim:"#a8cfd9"},ce={sh_flagstone:{id:"sh_flagstone",nameZh:"\u4E0A\u6D77\u77F3\u677F",nameEn:"SH Flagstone",palette:{base:"#8c877c",tileAlt:"#7f7a70",highlight:"#a6a093",grout:"#565966",curbTop:"#9c9689",curbSide:"#5b5f6e",ao:"#363b4d",speck:"#6d6b65"},notesZh:"\u5339\u914D\u5B89\u798F\u8DEF 17.05.18\uFF1A\u6696\u7070\u7C73\u77F3\u677F\u3001\u51B7\u84DD\u7070\u7802\u7F1D\u3001\u6E05\u6670\u659C\u5207\u8DEF\u7F18\u4E0E 1px \u6392\u6C34\u6C9F AO"},nyc_concrete:{id:"nyc_concrete",nameZh:"\u7EBD\u7EA6\u6DF7\u51DD\u571F",nameEn:"NYC Concrete",palette:{base:"#8d9094",tileAlt:"#80838a",highlight:"#a6aab0",grout:"#585c69",curbTop:"#9b9ea3",curbSide:"#5c606e",ao:"#393d4d",speck:"#70737a"},notesZh:"\u51B7\u8C03\u5927\u8DE8\u5EA6\u73B0\u6D47\u6C34\u6CE5\u677F\u4E0E\u4F38\u7F29\u7F1D\uFF0C\u96E8\u5929\u6620\u7167\u6696\u7425\u73C0\u5149\u6591"},lon_brick:{id:"lon_brick",nameZh:"\u4F26\u6566\u7EA2\u7816",nameEn:"LON Brick",palette:{base:"#8c5e56",tileAlt:"#7c514b",highlight:"#a67469",grout:"#504245",curbTop:"#99928b",curbSide:"#5e5658",ao:"#3d3740",speck:"#6b4945"},notesZh:"\u4F4E\u9971\u548C\u7816\u7EA2\u9519\u7F1D\u94FA\u88C5 + \u51B7\u7070\u82B1\u5C97\u5CA9\u8DEF\u7F18"},boardwalk:{id:"boardwalk",nameZh:"\u6EE8\u6D77\u6728\u6808\u9053",nameEn:"Boardwalk",palette:{base:"#8c745c",tileAlt:"#7c6650",highlight:"#a88f72",grout:"#4a403a",curbTop:"#9a8267",curbSide:"#584b42",ao:"#3a3435",speck:"#695848"},notesZh:"\u6D77\u98CE\u505A\u65E7\u7070\u8910\u9632\u8150\u6728\u6761\u677F\u4E0E\u6392\u6C34\u5FAE\u7F1D"}},re={dry_rows:{id:"dry_rows",nameZh:"\u65F1\u5730\u83DC\u5784",nameEn:"Dry Vegetable Rows",palette:{soil:"#54463c",furrow:"#3f3532",ridge:"#695749",cropDark:"#445c44",cropLight:"#6c8759",bund:"#695d4c"},notesZh:"L0 \u7EAF\u6697\u8910\u6E7F\u6DA6\u8015\u5730\u571F\u5784 + L+2 \u591A\u7247\u5806\u53E0\u7070\u7EFF\u852C\u83DC\u682A\uFF08\u53EF\u4E00\u952E\u5265\u79BB\u67E5\u770B\u88F8\u571F\u57FA\u5E95\uFF09"},paddy_water:{id:"paddy_water",nameZh:"\u7A3B\u7530\u6D45\u6C34",nameEn:"Irrigated Paddy",palette:{soil:"#3e5c63",furrow:"#324a54",ridge:"#56787e",cropDark:"#4e6e48",cropLight:"#7a9c61",bund:"#665f4e"},notesZh:"L0 \u94A2\u9752\u6D45\u6C34\u7530\u955C\u9762\u4E0E\u6CE5\u57C2 + L+2 \u5806\u53E0\u6447\u66F3\u6C34\u7A3B\u5AE9\u79E7\u5217"},golden_wheat:{id:"golden_wheat",nameZh:"\u91D1\u9EC4\u9EA6\u7530",nameEn:"Golden Wheat",palette:{soil:"#61503d",furrow:"#4a3d31",ridge:"#786349",cropDark:"#8f723c",cropLight:"#c4a456",bund:"#73654e"},notesZh:"L0 \u6696\u8910\u592F\u5B9E\u9EA6\u7530\u5784 + L+2 \u5806\u53E0\u6447\u66F3\u91D1\u9EC4\u9EA6\u7A57\u675F"}},na={crosswalk:{id:"crosswalk",nameZh:"\u6591\u9A6C\u7EBF",nameEn:"Crosswalk"},lane_dash:{id:"lane_dash",nameZh:"\u8F66\u9053\u865A\u5B9E\u7EBF",nameEn:"Lane Dash"},tactile_strip:{id:"tactile_strip",nameZh:"\u76F2\u9053\u63D0\u793A\u5E26",nameEn:"Tactile Strip"},port_hazard:{id:"port_hazard",nameZh:"\u6E2F\u53E3\u9EC4\u9ED1\u8B66\u793A",nameEn:"Port Hazard"},parking_bay:{id:"parking_bay",nameZh:"\u505C\u8F66\u4F4D\u6846",nameEn:"Parking Bay"}},Q={wet_puddle:{id:"wet_puddle",nameZh:"\u96E8\u5929\u79EF\u6C34",nameEn:"wet_puddle",descZh:"\u8DE8\u683C\u8FDE\u7EED FBM \u6C34\u6D3C + \u6696\u7425\u73C0\u6A71\u7A97/\u8DEF\u706F\u5012\u5F71\u5149\u6591 + 2:1 \u692D\u5706\u96E8\u6EF4\u6CE2\u7EB9 + \u659C\u96E8\u4E1D",palette:{puddleTint:"#38465e",sheen:"#8eb1cc",amberGlow:"#c99557",amberHot:"#e3bb74",ripple:"#b6d2e3",dampShade:"#2e364c"}},snow_cover:{id:"snow_cover",nameZh:"\u8FDE\u7EED\u79EF\u96EA",nameEn:"snow_cover",descZh:"\u8DE8\u683C\u8FDE\u7EED\u591A\u500D\u9891 FBM \u81EA\u7136\u98CE\u79EF\u96EA\uFF08\u6CBF\u8DEF\u7F18\u81EA\u7136\u5806\u79EF\uFF0C\u96F6\u65B9\u5F62\u767D\u8D34\u7247\uFF01\uFF09",palette:{snowLit:"#e4edf5",snowMid:"#c6d6e8",snowShade:"#98aec7",glint:"#eef4fa"}},autumn_litter:{id:"autumn_litter",nameZh:"\u79CB\u65E5\u843D\u53F6",nameEn:"autumn_litter",descZh:"\u8DE8\u683C\u8FDE\u7EED\u98CE\u5439\u843D\u53F6\u5E26\uFF0C\u805A\u4E8E\u8DEF\u7F18\u4E0E\u8349\u5761\u8FB9\u7F18\uFF08\u4E0D\u89C4\u5219 2\xD71/3\xD72 \u53F6\u7C07\uFF09",palette:{leafAmber:"#b87c42",leafRust:"#96513b",leafOchre:"#c79b52",leafBrown:"#694e3a"}}},ue={whitePaint:"#9ea8ba",whiteWorn:"#7f899e",yellowPaint:"#b89a52",yellowShade:"#876f3b",hazardDark:"#313747"},fe=[{id:"ocean_deep",nameZh:"\u6DF1\u6D77",nameEn:"ocean_deep",category:"water",priority:10,seamRule:"shoreline_foam",isWater:!0,isTranslucent:!0,hasSubActors:!0,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:-6,undergroundKind:"abyss_strata",baseSubstrateNameZh:"\u6DF1\u6D77\u6697\u6D8C\u6CE5\u5E8A",palette:{base:"#264459",deep:"#1f394c",band:"#2f536b",crest:"#5988a0",foam:"#bdd4de",abyss:"#22364a"},atomicPrimitives:[{id:"swell_crest",nameZh:"\u6697\u6D8C\u6CE2\u810A",sizePx:"9\xD72",descZh:"\u4F4E\u9971\u548C\u94A2\u84DD\u6D6A\u810A\u9AD8\u5149\uFF0C\u7F13\u6162\u8D77\u4F0F"},{id:"sun_glint",nameZh:"\u6D77\u9762\u788E\u5149",sizePx:"4\xD71",descZh:"\u95EA\u70C1\u79FB\u4F4D\u7684\u51B7\u94F6\u5929\u5149\u70B9"},{id:"deep_drift",nameZh:"\u6DF1\u6E0A\u6697\u6F6E",sizePx:"12\xD74",descZh:"\u6C34\u4E0B\u7F13\u7F13\u6ED1\u884C\u7684\u6DF1\u84DD\u6697\u6D41"}],notesZh:"\u94A2\u84DD\u6697\u6D8C\u5206\u5C42\u4E0E\u6DF1\u6E0A\u5E95\u5F71\uFF0C\u7B49\u8DDD\u4E0B\u9677 -6px \u7A81\u51FA\u5CB8\u5899\u843D\u5DEE"},{id:"water_shallow",nameZh:"\u6D45\u6C34/\u6CB3\u6E56",nameEn:"water_shallow",category:"water",priority:20,seamRule:"shoreline_foam",isWater:!0,isTranslucent:!0,hasSubActors:!0,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:-5,undergroundKind:"riverbed_pebble",baseSubstrateNameZh:"\u6CB3\u5E8A\u5375\u77F3\u7802\u5E8A",palette:{bedSand:"#6b6656",bedPebble:"#4e544f",base:"#396573",mid:"#477987",caustic:"#7db5bc",foam:"#c6dce3",reflect:"#93bdcc"},atomicPrimitives:[{id:"caustic_web",nameZh:"\u7126\u6563\u5149\u73AF",sizePx:"10\xD76",descZh:"\u94A2\u9752\u6C34\u4F53\u6298\u5C04\u51FA\u7684\u7EC6\u5FAE\u4EAE\u4E1D"},{id:"lily_pad",nameZh:"\u6D6E\u840D/\u7761\u83B2",sizePx:"8\xD74",descZh:"\u4E25\u683C 2:1 \u692D\u5706 Y/X=0.50 \u7F3A\u53E3\u5706\u53F6"},{id:"water_ripple",nameZh:"2:1 \u692D\u5706\u6CE2\u7EB9",sizePx:"11\xD75",descZh:"\u7B26\u5408\u7B49\u8DDD\u538B\u6241\u6BD4\u7684\u6269\u6563\u6D9F\u6F2A"},{id:"bed_stone",nameZh:"\u6CB3\u5E8A\u5375\u77F3",sizePx:"6\xD74",descZh:"\u534A\u900F\u660E\u6C34\u4F53\u4E0B\u9690\u7EA6\u53EF\u89C1\u7684\u6C89\u77F3"}],notesZh:"\u5B8C\u6574 7 \u5C42\u6C34\u4F53\uFF1A\u6CB3\u5E8A\u5375\u77F3 \u2192 L-1 \u6E38\u9C7C/\u9526\u9CA4\u4E0E\u6C34\u8349 \u2192 \u534A\u900F\u660E\u6C34\u4E0E\u7126\u6563 \u2192 2:1 \u692D\u5706\u6CE2\u7EB9"},{id:"wetland_marsh",nameZh:"\u6E7F\u5730/\u6CBC\u6CFD",nameEn:"wetland_marsh",category:"water",priority:30,seamRule:"shoreline_foam",isWater:!0,isTranslucent:!0,hasSubActors:!0,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:-3,undergroundKind:"marsh_roots",baseSubstrateNameZh:"\u6697\u6A44\u6984\u6DE4\u6CE5\u4E0E\u6D45\u6C34\u955C",aboveGroundStack:{kind:"reeds",nameZh:"\u9999\u84B2\u82A6\u82C7\u5806\u53E0 (5\u5C42)",sliceCount:5},palette:{mud:"#4a4f42",mudDark:"#3b4036",pool:"#3f615e",poolGlint:"#789994",reedDark:"#4a5d43",reedTip:"#8a7c52"},atomicPrimitives:[{id:"reed_clump",nameZh:"\u82A6\u82C7/\u9999\u84B2\u4E1B",sizePx:"7\xD714",descZh:"5 \u5C42\u5806\u53E0\u3001\u968F\u98CE\u8F7B\u6447\u7684\u5251\u53F6\u4E0E\u84B2\u68D2"},{id:"marsh_bubble",nameZh:"\u6CE5\u6CE1\u6C14\u5708",sizePx:"5\xD73",descZh:"2:1 \u538B\u6241\u95F4\u6B47\u6D6E\u73B0\u7834\u88C2\u7684\u6CE5\u6CE1"},{id:"mud_pool",nameZh:"\u6D45\u955C\u6C34\u6D3C",sizePx:"12\xD76",descZh:"\u6CE5\u6EE9\u95F4\u6620\u51FA\u51B7\u7070\u5929\u5149\u7684\u6D45\u6C34\u9762"}],notesZh:"L0 \u6697\u6A44\u6984\u6DE4\u6CE5\u6D45\u955C + L+2 \u72EC\u7ACB 5 \u5C42\u5806\u53E0\u9999\u84B2\u82A6\u82C7 + L-1 \u5C0F\u9C7C"},{id:"ice_sheet",nameZh:"\u51B0\u9762/\u51B0\u6E56",nameEn:"ice_sheet",category:"arid_ice_rock",priority:40,seamRule:"shoreline_foam",isWater:!0,isTranslucent:!0,hasSubActors:!0,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:-4,undergroundKind:"frozen_lakebed",baseSubstrateNameZh:"\u51BB\u7ED3\u6E56\u5E8A\u4E0E\u51B0\u4E0B\u6697\u6D41",palette:{base:"#6c8fa8",deep:"#50718a",glare:"#a3c4d6",crack:"#cee2ed",frost:"#b8d0de",shadow:"#425f78"},atomicPrimitives:[{id:"ice_crack",nameZh:"\u8FDE\u7EED\u51B0\u88C2\u8109",sizePx:"14\xD79",descZh:"\u8DE8\u683C\u8FDE\u7EED FBM \u9510\u5229\u6298\u5C04\u88C2\u7EB9"},{id:"frost_dust",nameZh:"\u98CE\u626B\u971C\u96FE",sizePx:"10\xD74",descZh:"\u4E16\u754C\u7A7A\u95F4\u8FDE\u7EED\u6563\u843D\u8584\u971C\u5E26"},{id:"ice_bubble",nameZh:"\u51B0\u5C01\u6C14\u6CE1",sizePx:"5\xD73",descZh:"\u51BB\u7ED3\u5728\u4E0D\u540C\u6DF1\u5EA6\u7684\u6241\u767D\u6C14\u6CE1"}],notesZh:"\u4E16\u754C\u7A7A\u95F4\u8FDE\u7EED\u88C2\u7EB9\u4E0E\u971C\u96FE + L-1 \u51B0\u4E0B\u6697\u9C7C\u6E05\u6670\u53EF\u89C1"},{id:"snow_drift",nameZh:"\u79EF\u96EA/\u96EA\u539F",nameEn:"snow_drift",category:"arid_ice_rock",priority:50,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"permafrost_roots",baseSubstrateNameZh:"\u51BB\u571F\u4E0E\u8FDE\u7EED\u98CE\u79EF\u96EA\u5C42",palette:{lit:"#d4e0eb",mid:"#b8cadc",shadow:"#8ea4bf",ridge:"#e4ecf4",track:"#778da8",sparkle:"#e6eff7"},atomicPrimitives:[{id:"wind_sastrugi",nameZh:"\u8FDE\u7EED\u96EA\u68F1",sizePx:"14\xD75",descZh:"\u51B7\u84DD\u7070\u6697\u90E8\u4E0E\u6696\u7070\u4EAE\u90E8\u8FDE\u7EED\u96EA\u5761"},{id:"footprint_pair",nameZh:"\u5FAE\u51F9\u811A\u5370",sizePx:"7\xD74",descZh:"\u6D45\u6D45\u9677\u4E0B\u7684\u84DD\u7D2B\u96EA\u5730\u811A\u5370"},{id:"snow_sparkle",nameZh:"\u6676\u7C92\u95EA\u70C1",sizePx:"3\xD73",descZh:"\u7F13\u6162\u4EAE\u706D\u7684\u51B0\u6676\u53CD\u5149"}],notesZh:"\u5168\u8FDE\u7EED\u4E16\u754C\u7A7A\u95F4 FBM \u96EA\u4E18\uFF0C\u96F6\u65B9\u5F62\u6761\u5757\u3001\u96F6\u7EAF\u767D\u6B7B\u7206"},{id:"beach_sand",nameZh:"\u6C99\u6EE9/\u6F6E\u95F4\u5E26",nameEn:"beach_sand",category:"arid_ice_rock",priority:60,seamRule:"shoreline_foam",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:-1,undergroundKind:"coastal_silt",baseSubstrateNameZh:"\u5E72\u6E7F\u53CC\u5E26\u6F6E\u95F4\u7802\u5C42",palette:{dryBase:"#b5a382",dryLit:"#c7b696",dryShade:"#9e8c6d",wetBand:"#786953",wetDark:"#605343",shell:"#d0cac0"},atomicPrimitives:[{id:"seashell",nameZh:"\u8D1D\u58F3\u87BA\u7EB9",sizePx:"5\xD73",descZh:"\u6563\u843D\u6F6E\u95F4\u5E26\u7684\u4F4E\u9971\u548C\u6247\u8D1D"},{id:"beach_pebble",nameZh:"\u5706\u6DA6\u7EC6\u783E",sizePx:"4\xD73",descZh:"\u6D77\u6C34\u51B2\u5706\u7684\u6D77\u5CB8\u788E\u77F3"},{id:"sand_ripple",nameZh:"\u8FDE\u7EED\u6F6E\u6C50\u75D5",sizePx:"12\xD73",descZh:"\u8DE8\u683C\u8FDE\u7EED\u6B63\u5F26\u9000\u6F6E\u6C99\u7EB9"}],notesZh:"\u4F4E\u9971\u548C\u6D77\u5CB8\u5E72\u6E7F\u53CC\u5E26\u7802\uFF08\u4E0E\u6696\u8D6D\u6C99\u6F20\u533A\u5206\uFF09\uFF0C\u8FDE\u7EED\u6F6E\u75D5\u4E0E\u52A8\u6001\u6D6A\u6CAB"},{id:"desert_sand",nameZh:"\u6C99\u6F20/\u6C99\u4E18",nameEn:"desert_sand",category:"arid_ice_rock",priority:70,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"desert_aquifer",baseSubstrateNameZh:"\u6696\u8D6D\u98CE\u8680\u6C99\u810A\u57FA\u5E95",palette:{lit:"#bd9868",base:"#ad8756",shade:"#8c6b45",ridge:"#cfad7c",crack:"#6e5336",pebble:"#7a6349"},atomicPrimitives:[{id:"dune_crest",nameZh:"\u98CE\u7EB9\u6C99\u810A",sizePx:"14\xD74",descZh:"\u8FDE\u7EED\u8D77\u4F0F\u660E\u6697\u53CC\u5761\u6C99\u4E18\u7EB9"},{id:"wind_pebble",nameZh:"\u98CE\u8680\u783E\u77F3",sizePx:"5\xD73",descZh:"\u80CC\u98CE\u5761\u6563\u843D\u6697\u8910\u68F1\u77F3"},{id:"dry_crack",nameZh:"\u65F1\u5730\u88C2\u7EB9",sizePx:"8\xD75",descZh:"\u5E72\u6DB8\u76C6\u5730 Y \u578B\u5E72\u88C2"}],notesZh:"\u8FDE\u7EED\u5F27\u5F62\u98CE\u7EB9\u6696\u8D6D\u6C99\u4E18\u3001\u65E0\u6F6E\u6E7F\u5E26"},{id:"dry_steppe_rock",nameZh:"\u6208\u58C1/\u8352\u6F20\u5CA9",nameEn:"dry_steppe_rock",category:"arid_ice_rock",priority:80,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:1,undergroundKind:"bedrock_fissure",baseSubstrateNameZh:"\u98CE\u5316\u677F\u5CA9\u788E\u77F3\u5C42",aboveGroundStack:{kind:"steppe_scrub",nameZh:"\u7247\u77F3\u5806\u4E0E\u65F1\u751F\u523A\u8349 (3\u5C42)",sliceCount:3},palette:{base:"#7a7268",slate:"#635d59",lit:"#91877b",crack:"#474342",scrub:"#75704c",gravel:"#877d70"},atomicPrimitives:[{id:"scree_pile",nameZh:"\u5806\u53E0\u7247\u77F3",sizePx:"8\xD75",descZh:"3 \u5C42\u53E0\u538B\u7684\u68F1\u89D2\u98CE\u5316\u788E\u77F3"},{id:"dry_scrub",nameZh:"\u65F1\u751F\u67AF\u8349",sizePx:"6\xD76",descZh:"\u624E\u6839\u77F3\u7F1D\u7684\u7070\u9EC4\u786C\u830E\u704C\u8349"},{id:"slate_crack",nameZh:"\u677F\u5CA9\u88C2\u9699",sizePx:"11\xD75",descZh:"\u6C34\u5E73\u98CE\u5316\u7247\u5CA9\u5C42\u7406"}],notesZh:"L0 \u677F\u5CA9\u788E\u783E\u57FA\u5E95 + L+2 \u5806\u53E0\u7247\u77F3\u4E0E\u65F1\u751F\u67AF\u8349"},{id:"cliff_rock_face",nameZh:"\u9732\u5934\u5CA9\u58C1/\u7901\u77F3",nameEn:"cliff_rock_face",category:"arid_ice_rock",priority:90,seamRule:"hard_curb",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:8,elevationPx:6,undergroundKind:"basalt_core",baseSubstrateNameZh:"\u7384\u6B66\u5CA9\u8282\u7406\u5E73\u53F0",aboveGroundStack:{kind:"cliff_moss",nameZh:"\u5CA9\u7F1D\u9752\u82D4\u4E0E\u68F1\u89D2\u5CA9\u5C51 (2\u5C42)",sliceCount:2},palette:{top:"#636975",lit:"#7d8491",side:"#474d5c",fissure:"#343a47",moss:"#4e634c",ao:"#2e3442"},atomicPrimitives:[{id:"basalt_joint",nameZh:"\u7384\u6B66\u5CA9\u8282\u7406",sizePx:"9\xD78",descZh:"\u5782\u76F4\u68F1\u67F1\u88C2\u9762\u4E0E\u659C\u5411\u65AD\u832C"},{id:"rock_moss",nameZh:"\u5CA9\u7F1D\u9752\u82D4",sizePx:"6\xD74",descZh:"\u80CC\u9634\u88C2\u9699\u6F6E\u7EFF\u4F4E\u9971\u548C\u5730\u8863"},{id:"talus_chip",nameZh:"\u5761\u811A\u788E\u5CA9",sizePx:"7\xD74",descZh:"\u5D29\u843D\u5728\u5CAC\u89D2\u7684\u9510\u89D2\u77F3\u5757"}],notesZh:"\u7B49\u8DDD\u62AC\u9AD8 +6px / 8px \u9661\u58C1\u7ACB\u9762\u62A4\u9762\uFF0C\u76F4\u63D2\u6DF1\u6D77\u5F62\u6210\u786C\u5CA9\u6D6A\u7EBF"},{id:"bare_soil",nameZh:"\u88F8\u571F/\u6811\u6C60",nameEn:"bare_soil",category:"rural_veg",priority:100,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"utility_pipe",baseSubstrateNameZh:"\u677E\u8F6F\u6E7F\u6697\u88F8\u571F\u57FA\u5E95",palette:{base:"#5c4b3f",damp:"#463a34",lit:"#735f50",clod:"#4f4037",pebble:"#7d756d",speck:"#6b5748"},atomicPrimitives:[{id:"soil_clod",nameZh:"\u788E\u571F\u5757",sizePx:"6\xD74",descZh:"\u5E72\u6E7F\u4E0D\u4E00\u7684\u7FFB\u677E\u571F\u7C92\u56E2"},{id:"soil_pebble",nameZh:"\u6DF7\u6742\u783E\u77F3",sizePx:"4\xD73",descZh:"\u5D4C\u5165\u6CE5\u571F\u8868\u5C42\u7684\u51B7\u7070\u788E\u77F3"},{id:"twig_chip",nameZh:"\u67AF\u679D\u788E\u5C51",sizePx:"7\xD72",descZh:"\u96F6\u661F\u6298\u65AD\u7684\u7EC6\u5C0F\u5E72\u6728\u68CD"}],notesZh:"\u6E7F\u6697\u4F4E\u9971\u548C\u571F\u80A9\u4E0E\u6811\u6C60\u6CE5\u571F\uFF0CL-3 \u76F4\u89C1\u6811\u6839\u4E0E\u6697\u7BA1"},{id:"farmland_crop",nameZh:"\u519C\u7530/\u8015\u5730",nameEn:"farmland_crop",category:"rural_veg",priority:110,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"irrigation_drain",baseSubstrateNameZh:"tilled_soil_bed \xB7 \u7EAF\u8015\u5730\u571F\u5784",aboveGroundStack:{kind:"crops",nameZh:"\u5806\u53E0\u4F5C\u7269\u5217 (4\u5C42)",sliceCount:4},palette:{base:"#54463c",furrow:"#3f3532",ridge:"#695749",cropDark:"#445c44",cropLight:"#6c8759",bund:"#695d4c"},atomicPrimitives:[{id:"plough_row",nameZh:"\u57FA\u5E95\u7281\u6C9F",sizePx:"14\xD75",descZh:"L0 \u7EAF\u6697\u8910\u5E73\u884C\u571F\u5784/\u6C34\u7530\u955C\u9762"},{id:"sprout_tuft",nameZh:"4\u5C42\u5806\u53E0\u4F5C\u7269",sizePx:"6\xD78",descZh:"L+2 \u53EF\u72EC\u7ACB\u5F00\u5173\u7684\u83DC\u82D7/\u7A3B\u79E7/\u9EA6\u7A57"},{id:"bund_clod",nameZh:"\u7530\u57C2\u571F\u5370",sizePx:"8\xD74",descZh:"\u7530\u5757\u8FB9\u6CBF\u592F\u5B9E\u7684\u77EE\u6CE5\u57C2"}],notesZh:"\u4E25\u683C\u5206\u5C42\u793A\u8303\uFF1AL0 \u7EAF\u571F\u58E4\u7281\u6C9F (`tilled_soil_bed`) vs L+2 \u72EC\u7ACB 4 \u5C42\u7CBE\u7075\u5806\u53E0\u4F5C\u7269\uFF01\u652F\u6301 3 \u5957\u53D8\u4F53"},{id:"meadow_wild",nameZh:"\u8352\u8349\u91CE\u5761/\u82B1\u7538",nameEn:"meadow_wild",category:"rural_veg",priority:120,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"root_network",baseSubstrateNameZh:"\u82D4\u8910\u8349\u7538\u571F\u58E4\u57FA\u5E95",aboveGroundStack:{kind:"wildflowers",nameZh:"\u91CE\u8349\u82B1\u7538\u5806\u53E0 (3\u5C42)",sliceCount:3},palette:{base:"#556650",tall:"#697858",shade:"#445243",dry:"#857d55",flowerYellow:"#c9b468",flowerWhite:"#cfd4cf"},atomicPrimitives:[{id:"wild_blade",nameZh:"\u6742\u9AD8\u91CE\u8349",sizePx:"7\xD78",descZh:"3 \u5C42\u5806\u53E0\u5FAE\u6446\u7684\u7070\u6A44\u6984\u8349\u675F"},{id:"dandelion",nameZh:"\u4F4E\u9971\u548C\u91CE\u82B1",sizePx:"5\xD75",descZh:"\u9EC4\u767D\u70B9\u72B6\u661F\u6563\u7684\u91CE\u82B1\u7C07"},{id:"dry_patch",nameZh:"\u67AF\u9EC4\u6591\u5757",sizePx:"8\xD75",descZh:"\u81EA\u7136\u4EA4\u66FF\u7684\u5E72\u71E5\u8349\u76AE"}],notesZh:"\u5339\u914D\u5B89\u798F\u8DEF\u6C89\u7A33\u7070\u6A44\u6984\u8272\u9636\uFF1BL0 \u8349\u6839\u5730\u88AB\u4E0E L+2 \u91CE\u8349\u82B1\u7C07\u4E25\u683C\u5206\u79BB"},{id:"grass_lawn",nameZh:"\u57CE\u5E02\u8349\u576A",nameEn:"grass_lawn",category:"rural_veg",priority:130,seamRule:"creeping_overhang",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:1,undergroundKind:"root_network",baseSubstrateNameZh:"\u7070\u6A44\u6984\u77ED\u8349\u6839\u571F\u57FA\u5E95",aboveGroundStack:{kind:"grass_blades",nameZh:"\u8349\u7C07\u4E0E\u4E09\u53F6\u8349 (2\u5C42)",sliceCount:2},palette:{base:"#4e5f53",lit:"#64765e",stripe:"#4a5a4f",shade:"#3c4a43",clover:"#6f8266",worn:"#635c4d"},atomicPrimitives:[{id:"grass_tuft",nameZh:"2\u5C42\u5FAE\u7ACB\u9762\u8349\u7C07",sizePx:"5\xD75",descZh:"\u4F4E\u9971\u548C\u7070\u6A44\u6984\u8349\u5C16\uFF08\u5339\u914D 17.05.18 \u5DE6\u4E0B\u89D2\uFF09"},{id:"clover_cluster",nameZh:"\u4E09\u53F6\u8349\u4E1B",sizePx:"6\xD74",descZh:"\u4F4E\u9971\u548C\u9752\u7070\u5706\u53F6\u5730\u88AB"},{id:"worn_bald",nameZh:"\u8E29\u8E0F\u79C3\u6591",sizePx:"7\xD74",descZh:"\u5FAE\u9732\u8910\u571F\u7684\u81EA\u7136\u78E8\u635F\u8FF9"}],notesZh:"\u5B8C\u5168\u6DD8\u6C70 Minecraft \u4EAE\u7EFF\uFF01\u91C7\u7528 17.05.18 \u5DE6\u4E0B\u89D2\u540C\u7CFB\u7070\u6A44\u6984\u8C03\uFF0C\u53EF\u8DE8\u786C\u7F1D 1\u20133px \u8D8A\u754C\u751F\u957F"},{id:"forest_floor",nameZh:"\u6797\u5730\u6697\u571F",nameEn:"forest_floor",category:"rural_veg",priority:140,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"root_network",baseSubstrateNameZh:"\u8150\u6B96\u6697\u571F\u57FA\u5E95",aboveGroundStack:{kind:"forest_debris",nameZh:"\u843D\u53F6/\u9752\u82D4/\u6811\u6839\u5806\u53E0 (3\u5C42)",sliceCount:3},palette:{base:"#46423d",humus:"#3a3635",moss:"#47594d",leafA:"#916242",leafB:"#a87a4e",twig:"#5e4e40"},atomicPrimitives:[{id:"fallen_leaves",nameZh:"\u843D\u53F6\u7C07",sizePx:"6\xD74",descZh:"\u9508\u8910\u4E0E ochre \u4EA4\u66FF\u7684\u67AF\u53F6\u5806"},{id:"moss_pad",nameZh:"\u9752\u82D4\u8F6F\u57AB",sizePx:"8\xD74",descZh:"\u80CC\u9634\u6811\u811A\u8513\u5EF6\u7684\u51B7\u7EFF\u82D4\u7247"},{id:"exposed_root",nameZh:"\u51F8\u8D77\u6811\u6839",sizePx:"10\xD75",descZh:"3 \u5C42\u5806\u53E0\u94BB\u51FA\u8150\u6B96\u571F\u7684\u8001\u6811\u6839\u8282"},{id:"dry_twig",nameZh:"\u7EC6\u67AF\u679D",sizePx:"8\xD72",descZh:"\u659C\u5411\u843D\u5730\u7684\u6DF1\u8910\u679D\u6761"}],notesZh:"L0 \u6E7F\u6697\u8150\u6B96\u57FA\u5E95 + L+2 \u843D\u53F6/\u9752\u82D4/\u51F8\u8D77\u6811\u6839\u7ACB\u4F53\u5C42"},{id:"gravel_path",nameZh:"\u788E\u77F3\u6B65\u9053",nameEn:"gravel_path",category:"urban_hard",priority:150,seamRule:"organic_soil",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:1,undergroundKind:"utility_pipe",baseSubstrateNameZh:"\u538B\u5B9E\u51B7\u6696\u7070\u77F3\u7C89\u5E8A",palette:{base:"#7d776d",light:"#968f83",mid:"#6b655c",dark:"#524e4a",dust:"#8c8376"},atomicPrimitives:[{id:"gravel_cluster",nameZh:"\u788E\u77F3\u7C92\u56E2",sizePx:"6\xD74",descZh:"\u5927\u5C0F\u9519\u843D\u7684\u5706\u89D2\u6696\u7070\u77F3\u5B50"},{id:"dust_drift",nameZh:"\u8FB9\u7F18\u6D6E\u5C18",sizePx:"8\xD73",descZh:"\u5411\u8349\u5730\u8FB9\u6CBF\u6E10\u53D8\u6563\u5931\u7684\u77F3\u7C89"},{id:"stepping_slab",nameZh:"\u8E0F\u6B65\u6241\u77F3",sizePx:"8\xD74",descZh:"2:1 \u538B\u6241\u5D4C\u5728\u6B65\u9053\u91CC\u7684\u6241\u77F3"}],notesZh:"\u4F4E\u9971\u548C\u516C\u56ED\u788E\u77F3\u56ED\u8DEF\uFF0C\u8FB9\u7F18\u5929\u7136\u6E17\u5165\u7070\u6A44\u6984\u8349\u576A"},{id:"rail_bed",nameZh:"\u94C1\u8F68/\u7535\u8F66\u9053\u781F",nameEn:"rail_bed",category:"urban_hard",priority:160,seamRule:"creeping_overhang",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:3,elevationPx:2,undergroundKind:"utility_pipe",baseSubstrateNameZh:"\u538B\u5B9E\u6DF1\u7070\u9053\u781F\u788E\u77F3\u5E8A",aboveGroundStack:{kind:"rails_sleepers",nameZh:"\u6795\u6728\u4E0E\u53CC\u94A2\u8F68 (3\u5C42)",sliceCount:3},palette:{ballast:"#595857",ballastLit:"#73716e",ballastDark:"#424247",sleeper:"#52423a",sleeperLit:"#6b564b",railSteel:"#9eaab8",railShade:"#5d6778"},atomicPrimitives:[{id:"ballast_stone",nameZh:"\u9053\u781F\u788E\u77F3",sizePx:"5\xD74",descZh:"L0 \u6DF1\u7070\u9510\u89D2\u94C1\u8DEF\u788E\u77F3\u57FA\u5E95"},{id:"timber_tie",nameZh:"\u6795\u6728\u6263\u4EF6",sizePx:"12\xD74",descZh:"L+2 \u7B2C 1 \u5C42\u65E7\u6728\u6795\u4E0E\u94C1\u6263"},{id:"steel_rail",nameZh:"\u53CC\u94A2\u8F68\u9AD8\u5149",sizePx:"3\xD714",descZh:"L+2 \u7B2C 2\u20133 \u5C42\u51B7\u91D1\u5C5E\u62C9\u4E1D\u53CC\u8F68"}],notesZh:"L0 \u9053\u781F\u57FA\u5E95\u4E0E L+2 \u6795\u6728\u53CC\u94A2\u8F68\u4E25\u683C\u5206\u5C42\uFF0C\u652F\u6301\u7B49\u8DDD\u81EA\u52A8\u8F6C\u5411\u8D2F\u901A"},{id:"industrial_yard",nameZh:"\u5DE5\u4E1A\u6E2F\u6DF7\u51DD\u571F",nameEn:"industrial_yard",category:"urban_hard",priority:170,seamRule:"hard_curb",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:6,elevationPx:4,undergroundKind:"subway_box",baseSubstrateNameZh:"\u91CD\u578B\u62FC\u7F1D\u6C34\u6CE5\u677F",palette:{base:"#686e7a",alt:"#5d6370",joint:"#424857",stain:"#474952",rust:"#7d5746",tyre:"#3e4352",curbSide:"#4a5061",grate:"#596375"},atomicPrimitives:[{id:"oil_stain",nameZh:"\u6CB9\u6C61\u6697\u6E0D",sizePx:"8\xD75",descZh:"2:1 \u538B\u6241\u5806\u573A\u4E0D\u89C4\u5219\u6CB9\u8FF9\u6591"},{id:"rust_plate",nameZh:"\u9508\u8680\u94C1\u677F",sizePx:"10\xD76",descZh:"\u7801\u5934\u9632\u6ED1\u65E7\u94A2\u677F\u4E0E\u951A\u9489"},{id:"drain_grate",nameZh:"\u660E\u6C9F\u683C\u6805",sizePx:"10\xD74",descZh:"\u7B49\u8DDD\u7AD6\u7F1D\u94F8\u94C1\u6392\u6C34\u660E\u6C9F\u76D6"},{id:"anchor_hole",nameZh:"\u951A\u5B54/\u80CE\u5370",sizePx:"7\xD74",descZh:"\u91CD\u578B\u53C9\u8F66\u8F6C\u5F2F\u80CE\u75D5"}],notesZh:"\u51B7\u9752\u7070\u5DE5\u4E1A\u6DF7\u51DD\u571F\u3001\u9508\u8680\u94A2\u677F\u4E0E 6px \u539A\u91CD\u7801\u5934\u9A73\u5CB8\u4FA7\u58C1"},{id:"asphalt_road",nameZh:"\u6CA5\u9752\u673A\u52A8\u8F66\u9053",nameEn:"asphalt_road",category:"urban_hard",priority:180,seamRule:"hard_curb",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"subway_box",baseSubstrateNameZh:"\u51B7\u84DD\u7070\u6CA5\u9752\u8DEF\u9762",palette:{base:"#3a4154",grainLit:"#4c556c",grainDark:"#303647",tyreBand:"#333a4c",patch:"#464f66",crack:"#2c3242",manhole:"#606a80"},atomicPrimitives:[{id:"asphalt_crack",nameZh:"\u9F9F\u88C2\u7EC6\u7F1D",sizePx:"9\xD76",descZh:"\u6298\u7EBF\u5EF6\u4F38\u7684\u8001\u5316\u5FAE\u88C2\u7F1D"},{id:"road_patch",nameZh:"\u6CA5\u9752\u8865\u4E01",sizePx:"10\xD76",descZh:"\u7EF4\u4FEE\u65B0\u94FA\u8865\u4E01\u8272\u5E26"},{id:"manhole_cover",nameZh:"2:1 \u94F8\u94C1\u4E95\u76D6",sizePx:"8\xD74",descZh:"\u4E25\u683C Y/X=0.50 \u7B49\u8DDD\u692D\u5706\u68C0\u67E5\u4E95"}],notesZh:"100% \u5339\u914D 17.05.18 \u51B7\u975B\u84DD\u7070\u6CA5\u9752\uFF01\u5F00\u542F\u300C\u96E8\u5929\u79EF\u6C34\u300D\u5373\u6D6E\u73B0\u6696\u7425\u73C0\u5012\u5F71\u4E0E\u659C\u96E8\u4E1D"},{id:"cobble_historic",nameZh:"\u5386\u53F2\u5F39\u683C\u8DEF",nameEn:"cobble_historic",category:"urban_hard",priority:190,seamRule:"creeping_overhang",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:4,elevationPx:2,undergroundKind:"utility_pipe",baseSubstrateNameZh:"\u8001\u8857\u9519\u7F1D\u5F39\u683C\u77F3",palette:{base:"#616063",stoneLit:"#7d7a78",stoneAlt:"#535257",grout:"#3c3d47",polish:"#94918c",curbSide:"#4b4b54"},atomicPrimitives:[{id:"cobble_arc",nameZh:"\u4EA4\u9519\u77F3\u5757",sizePx:"8\xD75",descZh:"\u9519\u7F1D\u6392\u5217\u4E14\u5E26\u629B\u5149\u5012\u89D2\u7684\u8001\u77F3\u5757"},{id:"seam_moss",nameZh:"\u77F3\u7F1D\u5FAE\u82D4",sizePx:"5\xD73",descZh:"\u80CC\u9634\u77F3\u7F1D\u91CC\u7684\u51B7\u6A44\u6984\u7EC6\u82D4"},{id:"stone_chip",nameZh:"\u77F3\u9762\u78E8\u635F",sizePx:"5\xD73",descZh:"\u78E8\u4EAE\u7684\u6D45\u7070\u53CD\u5149\u70B9"}],notesZh:"\u4F4E\u9971\u548C\u51B7\u6696\u4EA4\u9519\u77F3\u9635\uFF0C\u80CC\u9634\u5E26\u5FAE\u82D4\uFF0C\u4E0E\u5B89\u798F\u8DEF\u7EA2\u7816\u8001\u5899\u9AD8\u5EA6\u7EDF\u4E00"},{id:"sidewalk_pave",nameZh:"\u4EBA\u884C\u9053\u94FA\u88C5",nameEn:"sidewalk_pave",category:"urban_hard",priority:200,seamRule:"hard_curb",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:5,elevationPx:3,undergroundKind:"utility_pipe",baseSubstrateNameZh:"\u77F3\u677F/\u6DF7\u51DD\u571F/\u7EA2\u7816/\u6728\u6808\u9053",palette:{base:"#8c877c",tileAlt:"#7f7a70",highlight:"#a6a093",grout:"#565966",curbTop:"#9c9689",curbSide:"#5b5f6e",ao:"#363b4d",speck:"#6d6b65"},atomicPrimitives:[{id:"paver_seam",nameZh:"\u9519\u7F1D\u7816\u754C",sizePx:"10\xD75",descZh:"4 \u5927\u57CE\u5E02\u53D8\u4F53\u81EA\u52A8\u5207\u6362\u7816\u7F1D"},{id:"curb_bevel",nameZh:"5px \u8DEF\u7F18\u7ACB\u9762",sizePx:"14\xD75",descZh:"\u7B49\u8DDD\u5782\u76F4\u4FA7\u58C1 + 1\u20132px \u6392\u6C34\u6C9F AO"},{id:"tiny_crack",nameZh:"\u77F3\u9762\u5FAE\u7EB9",sizePx:"6\xD74",descZh:"\u8F7B\u5FAE\u6392\u6C34\u6E0D\u4E0E\u98CE\u5316\u7EC6\u7EB9"}],notesZh:"\u5339\u914D 17.05.18 \u6696\u7C73\u7070\u4EBA\u884C\u9053\uFF0C\u652F\u6301\u4E0A\u6D77\u77F3\u677F/\u7EBD\u7EA6\u6DF7\u51DD\u571F/\u4F26\u6566\u7EA2\u7816/\u6EE8\u6D77\u6728\u6808\u9053"},{id:"plaza_plinth",nameZh:"\u5E7F\u573A/\u7801\u5934\u9A73\u5CB8",nameEn:"plaza_plinth",category:"urban_hard",priority:210,seamRule:"hard_curb",isWater:!1,isTranslucent:!1,hasSubActors:!1,hasHardSkirt:!0,skirtHeightPx:7,elevationPx:4,undergroundKind:"subway_box",baseSubstrateNameZh:"\u82B1\u5C97\u5CA9\u53F0\u57FA\u77F3\u677F",palette:{base:"#969084",alt:"#878177",highlight:"#aba496",grout:"#5d5a58",trim:"#736e69",curbSide:"#555459",ao:"#373a47"},atomicPrimitives:[{id:"plinth_slab",nameZh:"\u5927\u5757\u82B1\u5C97\u5CA9",sizePx:"12\xD77",descZh:"\u5BF9\u79F0\u5207\u5206\u7684\u53F0\u9762\u4E0E\u6DE1\u91D1\u7070\u68F1\u8FB9"},{id:"quay_ring",nameZh:"\u7CFB\u7F06\u6697\u6263",sizePx:"6\xD74",descZh:"\u4E34\u6C34\u9A73\u5CB8\u8FB9\u94DC\u94C1\u7CFB\u8239\u73AF\u57FA\u5EA7"},{id:"expansion_cut",nameZh:"\u6392\u6C34\u6536\u8FB9\u7F1D",sizePx:"12\xD73",descZh:"\u6DF1\u7070\u6536\u8FB9\u6392\u6C34\u69FD"}],notesZh:"\u9AD8\u4F18\u5148\u7EA7\u786C\u8D28\u53F0\u57FA/\u7801\u5934\u77F3\u9A73\u5CB8\uFF0C\u4E34\u6CB3\u81EA\u52A8\u751F\u6210 7px \u5782\u76F4\u62A4\u5CB8\u843D\u5DEE\u4E0E\u6C34\u4E0B AO"},{id:"marking_overlay",nameZh:"\u900F\u660E\u53E0\u52A0\u6807\u7EBF",nameEn:"marking_overlay",category:"urban_hard",priority:220,seamRule:"hard_curb",isWater:!1,isTranslucent:!0,hasSubActors:!1,hasHardSkirt:!1,skirtHeightPx:0,elevationPx:0,undergroundKind:"subway_box",baseSubstrateNameZh:"\u900F\u660E\u4EA4\u901A\u6807\u7EBF\u53E0\u52A0\u5C42",palette:{whitePaint:"#9ea8ba",whiteWorn:"#7f899e",yellowPaint:"#b89a52",yellowShade:"#876f3b",hazardDark:"#313747"},atomicPrimitives:[{id:"zebra_bar",nameZh:"\u659C\u5207\u6591\u9A6C\u7EBF",sizePx:"14\xD75",descZh:"matching 17.05.18 \u51B7\u7070\u767D\u4EBA\u884C\u6A2A\u9053"},{id:"tactile_dot",nameZh:"\u76F2\u9053\u9EC4\u6761",sizePx:"8\xD76",descZh:"\u4F4E\u9971\u548C\u82A5\u9EC4\u51F8\u8D77\u63D0\u793A\u76F2\u9053"},{id:"hazard_stripe",nameZh:"\u6E2F\u53E3\u9EC4\u9ED1\u659C\u7EB9",sizePx:"12\xD76",descZh:"\u5DE5\u4E1A\u7801\u5934 45\xB0 \u8B66\u793A\u659C\u5E26"}],notesZh:"\u900F\u660E\u6807\u7EBF\u53E0\u52A0\u5728\u6CA5\u9752/\u5DE5\u4E1A\u5730\u576A/\u4EBA\u884C\u9053\u4E0A\uFF0C\u968F\u7B49\u8DDD\u89C6\u89D2\u81EA\u52A8\u659C\u5207\u6295\u5F71"}],N=Object.fromEntries(fe.map(e=>[e.id,e])),ta=fe.map(e=>e.id);function oa(e,r,a,n){return(e?1:0)|(r?2:0)|(a?4:0)|(n?8:0)}var ia=Array.from({length:16},(e,r)=>{let a=r&1?1:0,n=r&2?1:0,o=r&4?1:0,h=r&8?1:0,m=a+n+o+h,u="edge";return m===0?u="empty":m===4?u="full":m===1?u="outer_corner":m===3?u="inner_corner":(a&&o||n&&h)&&(u="diagonal"),{mask:r,tl:a,tr:n,br:o,bl:h,label:`${a?"\u25A0":"\u25A1"}${n?"\u25A0":"\u25A1"}/${h?"\u25A0":"\u25A1"}${o?"\u25A0":"\u25A1"}`,edgeKind:u}});function le(e,r){if(e===r)return N[e].seamRule;let a=new Set([e,r]);if(a.has("marking_overlay"))return"hard_curb";let n=N[e],o=N[r],h=n.isWater||o.isWater,m=a.has("plaza_plinth")||a.has("industrial_yard")||a.has("sidewalk_pave")||a.has("cliff_rock_face");if(h&&m)return"hard_curb";if(h)return"shoreline_foam";let u=new Set(["grass_lawn","meadow_wild","forest_floor","farmland_crop"]),b=new Set(["sidewalk_pave","asphalt_road","rail_bed","cobble_historic"]);if(u.has(e)&&b.has(r)||u.has(r)&&b.has(e))return"creeping_overhang";let i=new Set(["asphalt_road","sidewalk_pave","plaza_plinth","industrial_yard","cobble_historic","rail_bed","cliff_rock_face"]);return i.has(e)&&i.has(r)?"hard_curb":"organic_soil"}var sa=[{id:"ocean_shallow",titleZh:"\u6DF1\u6D77 \u2194 \u6D45\u6C34",biomeA:"ocean_deep",biomeB:"water_shallow",rule:"shoreline_foam",noteZh:"\u94A2\u84DD\u6697\u6D8C\u4E0E\u9752\u7EFF\u900F\u5E95\u6C34\u4F53\u9636\u68AF\u8FC7\u6E21\uFF0C\u7126\u6563\u6E10\u663E",pattern:"vertical"},{id:"shallow_beach",titleZh:"\u6D45\u6C34 \u2194 \u6C99\u6EE9",biomeA:"water_shallow",biomeB:"beach_sand",rule:"shoreline_foam",noteZh:"\u6F6E\u6E7F\u6697\u6C99\u5E26 + \u52A8\u6001\u767D\u6CAB\u62CD\u5CB8\u5F80\u590D\u632F\u8361",pattern:"vertical"},{id:"river_quay",titleZh:"\u6CB3\u9053 \u2194 \u786C\u77F3\u9A73\u5CB8",biomeA:"water_shallow",biomeB:"plaza_plinth",rule:"hard_curb",noteZh:"7px \u5782\u76F4\u82B1\u5C97\u5CA9\u9A73\u5CB8\u62A4\u9762 + \u6C34\u4E0B AO \u9634\u5F71\u5E26",pattern:"horizontal_b_top"},{id:"beach_grass",titleZh:"\u6C99\u6EE9 \u2194 \u8349\u576A",biomeA:"beach_sand",biomeB:"grass_lawn",rule:"organic_soil",noteZh:"Dual-Grid \u566A\u58F0\u66F2\u7EBF + \u7070\u6A44\u6984\u8349\u6839\u8FC7\u6E21\u5E72\u6C99",pattern:"diagonal"},{id:"soil_grass",titleZh:"\u88F8\u571F \u2194 \u8349\u576A",biomeA:"bare_soil",biomeB:"grass_lawn",rule:"organic_soil",noteZh:"\u81EA\u7136\u6296\u52A8\u8FB9\u754C + \u571F\u5C51\u8349\u7C07\u4E92\u76F8\u7A7F\u63D2",pattern:"island"},{id:"grass_forest",titleZh:"\u8349\u576A \u2194 \u6797\u5730",biomeA:"grass_lawn",biomeB:"forest_floor",rule:"organic_soil",noteZh:"\u8150\u6B96\u6697\u571F\u80A9\u5E26 + \u843D\u53F6\u6563\u843D\u4FB5\u8680\u8349\u576A\u8FB9\u7F18",pattern:"diagonal"},{id:"grass_gravel",titleZh:"\u8349\u576A \u2194 \u788E\u77F3",biomeA:"grass_lawn",biomeB:"gravel_path",rule:"organic_soil",noteZh:"FBM \u8F6F\u8FB9 + \u77F3\u5B50\u6D6E\u5C18\u4E0E\u8349\u7C07\u556E\u5408",pattern:"vertical"},{id:"grass_sidewalk",titleZh:"\u8349\u576A \u2194 \u4EBA\u884C\u9053[\u4FB5\u8680\u7F1D]",biomeA:"grass_lawn",biomeB:"sidewalk_pave",rule:"creeping_overhang",noteZh:"\u786C\u8D28\u77F3\u677F\u7F1D\u4E0A\u53E0 1\u20133px \u8D8A\u754C\u8349\u5C16",pattern:"vertical"},{id:"asphalt_sidewalk",titleZh:"\u6CA5\u9752 \u2194 \u8DEF\u7F18 \u2194 \u4EBA\u884C\u9053",biomeA:"asphalt_road",biomeB:"sidewalk_pave",rule:"hard_curb",noteZh:"\u950B\u5229 5px \u7ACB\u9762\u8DEF\u7F18\u77F3 + 1\u20132px \u6392\u6C34\u6C9F AO",pattern:"horizontal_b_top"},{id:"asphalt_plaza",titleZh:"\u6CA5\u9752 \u2194 \u5E7F\u573A",biomeA:"asphalt_road",biomeB:"plaza_plinth",rule:"hard_curb",noteZh:"\u9510\u5229\u82B1\u5C97\u5CA9\u6536\u8FB9\u5E26\u4E0E\u53F0\u57FA\u843D\u5DEE",pattern:"vertical"},{id:"rail_grass",titleZh:"\u94C1\u8F68 \u2194 \u88F8\u571F/\u8349\u576A",biomeA:"rail_bed",biomeB:"grass_lawn",rule:"creeping_overhang",noteZh:"\u9053\u781F\u5761\u811A\u88AB\u6742\u8349\u5FAE\u5FAE\u8986\u76D6\uFF0C\u72EC\u7ACB\u6795\u6728\u53CC\u8F68\u5C42",pattern:"vertical"},{id:"marking_asphalt",titleZh:"\u6591\u9A6C\u7EBF/\u76F2\u9053\u53E0\u52A0",biomeA:"asphalt_road",biomeB:"marking_overlay",rule:"hard_curb",noteZh:"\u5339\u914D 17.05.18 \u51B7\u7070\u767D\u6591\u9A6C\u7EBF\u4E0E\u6E2F\u53E3\u9EC4\u9ED1\u8B66\u793A",pattern:"overlay",markingKind:"crosswalk"},{id:"desert_steppe",titleZh:"\u6C99\u6F20 \u2194 \u6208\u58C1",biomeA:"desert_sand",biomeB:"dry_steppe_rock",rule:"organic_soil",noteZh:"\u6696\u8D6D\u98CE\u7EB9\u6C99\u820C\u6F2B\u8FC7\u677F\u5CA9\u68F1\u89D2\u788E\u77F3\u5E26",pattern:"diagonal"},{id:"snow_ice",titleZh:"\u79EF\u96EA \u2194 \u51B0\u9762",biomeA:"snow_drift",biomeB:"ice_sheet",rule:"shoreline_foam",noteZh:"\u8FDE\u7EED\u98CE\u79EF\u96EA\u6CBF\u5411\u900F\u84DD\u51B0\u6E56\u6536\u655B\uFF0C\u51B0\u4E0B\u6697\u9C7C\u53EF\u89C1",pattern:"island"},{id:"wetland_meadow",titleZh:"\u6E7F\u5730 \u2194 \u8349\u7538",biomeA:"wetland_marsh",biomeB:"meadow_wild",rule:"shoreline_foam",noteZh:"\u6CE5\u6EE9\u6D45\u6C34\u955C\u9762\u4E0E 5 \u5C42\u5806\u53E0\u82A6\u82C7\u8F6F\u63A5\u8349\u5761",pattern:"diagonal"},{id:"farm_soil",titleZh:"\u519C\u7530 \u2194 \u88F8\u571F/\u571F\u8DEF",biomeA:"farmland_crop",biomeB:"bare_soil",rule:"organic_soil",noteZh:"\u7EAF\u8015\u5730\u571F\u5784 + 4 \u5C42\u72EC\u7ACB\u5806\u53E0\u4F5C\u7269\u6536\u655B\u81F3\u571F\u8DEF",pattern:"vertical"},{id:"industrial_river",titleZh:"\u5DE5\u4E1A\u6E2F\u6DF7\u51DD\u571F \u2194 \u6CB3\u9053",biomeA:"industrial_yard",biomeB:"water_shallow",rule:"hard_curb",noteZh:"6px \u91CD\u578B\u6E2F\u53E3\u6DF7\u51DD\u571F\u62A4\u58C1 + \u660E\u6C9F\u4E0E\u6DF1\u8272 AO",pattern:"horizontal_a_top"},{id:"cobble_asphalt",titleZh:"\u8001\u8857\u5F39\u683C\u8DEF \u2194 \u6CA5\u9752",biomeA:"cobble_historic",biomeB:"asphalt_road",rule:"hard_curb",noteZh:"\u5386\u53F2\u5F27\u5F62\u77F3\u7816\u5207\u5165\u51B7\u84DD\u7070\u67CF\u6CB9\u8DEF\u9762",pattern:"vertical"},{id:"cliff_ocean",titleZh:"\u7901\u77F3\u5CA9\u58C1 \u2194 \u6DF1\u6D45\u6D77",biomeA:"cliff_rock_face",biomeB:"ocean_deep",rule:"hard_curb",noteZh:"8px \u7384\u6B66\u5CA9\u9661\u58C1\u76F4\u63D2\u6DF1\u6D77\uFF0C\u6D6A\u82B1\u6CBF\u7901\u811A\u6FC0\u8361",pattern:"vertical"}];function ae(e,r=q){return Array.from({length:r},()=>Array.from({length:r},()=>e))}function M(e,r,a,n,o,h){for(let m=a;m<=o;m+=1)for(let u=r;u<=n;u+=1)e[m]&&e[m][u]!==void 0&&(e[m][u]=h)}function la(){let e=ae("sidewalk_pave");M(e,0,0,13,3,"water_shallow"),M(e,0,0,13,0,"ocean_deep"),M(e,0,4,13,5,"plaza_plinth"),M(e,0,7,13,9,"asphalt_road"),M(e,5,6,7,13,"asphalt_road"),M(e,0,11,3,13,"grass_lawn"),M(e,0,12,1,13,"forest_floor"),M(e,2,11,2,12,"bare_soil"),M(e,9,11,13,13,"cobble_historic"),M(e,0,6,4,6,"sidewalk_pave"),M(e,8,6,13,6,"sidewalk_pave"),M(e,8,10,8,13,"sidewalk_pave");let r={"4,7":"crosswalk","4,8":"crosswalk","4,9":"crosswalk","8,7":"crosswalk","8,8":"crosswalk","8,9":"crosswalk","1,8":"lane_dash","2,8":"lane_dash","3,8":"lane_dash","10,8":"lane_dash","11,8":"lane_dash","12,8":"lane_dash","5,10":"crosswalk","6,10":"crosswalk","7,10":"crosswalk","6,12":"lane_dash","6,13":"lane_dash","1,6":"tactile_strip","2,6":"tactile_strip","3,6":"tactile_strip","10,6":"tactile_strip","11,6":"tactile_strip","12,6":"tactile_strip"},a=ae("grass_lawn");M(a,0,0,13,2,"forest_floor"),M(a,0,11,13,12,"asphalt_road"),M(a,0,10,13,10,"sidewalk_pave"),M(a,0,13,13,13,"sidewalk_pave"),M(a,6,3,7,13,"gravel_path"),M(a,5,10,8,13,"asphalt_road"),M(a,2,4,4,6,"water_shallow"),M(a,1,7,4,8,"meadow_wild"),M(a,9,4,12,7,"farmland_crop"),M(a,10,8,13,9,"cobble_historic");let n={"5,10":"crosswalk","6,10":"crosswalk","7,10":"crosswalk","8,10":"crosswalk","1,11":"lane_dash","2,11":"lane_dash","3,11":"lane_dash","10,11":"lane_dash","11,11":"lane_dash","12,11":"lane_dash","1,10":"tactile_strip","2,10":"tactile_strip","3,10":"tactile_strip"},o=ae("industrial_yard");M(o,0,0,3,13,"ocean_deep"),M(o,4,0,5,13,"water_shallow"),M(o,6,0,6,13,"plaza_plinth"),M(o,11,0,11,13,"rail_bed"),M(o,12,0,13,13,"asphalt_road"),M(o,7,9,10,12,"grass_lawn"),M(o,8,10,9,11,"bare_soil"),M(o,7,13,10,13,"sidewalk_pave");let h={"7,0":"port_hazard","7,1":"port_hazard","7,2":"port_hazard","7,3":"port_hazard","7,4":"port_hazard","7,5":"port_hazard","7,6":"port_hazard","7,7":"port_hazard","9,2":"parking_bay","9,3":"parking_bay","9,5":"parking_bay","9,6":"parking_bay","13,4":"lane_dash","13,5":"lane_dash","13,8":"lane_dash","13,9":"lane_dash"},m=ae("beach_sand");M(m,0,0,13,2,"ocean_deep"),M(m,0,3,13,4,"water_shallow"),M(m,0,0,1,5,"cliff_rock_face"),M(m,0,7,13,7,"sidewalk_pave"),M(m,0,8,13,8,"rail_bed"),M(m,0,9,13,9,"bare_soil"),M(m,0,10,13,11,"asphalt_road"),M(m,0,12,13,13,"grass_lawn"),M(m,9,12,13,13,"meadow_wild"),M(m,2,12,4,13,"forest_floor");let u={"6,10":"crosswalk","6,11":"crosswalk","2,10":"lane_dash","3,10":"lane_dash","9,10":"lane_dash","10,10":"lane_dash"},b=ae("farmland_crop");M(b,0,5,13,7,"water_shallow"),M(b,0,4,4,4,"wetland_marsh"),M(b,9,8,13,9,"wetland_marsh"),M(b,0,8,8,8,"cobble_historic"),M(b,5,0,6,4,"gravel_path"),M(b,5,9,6,13,"bare_soil"),M(b,0,0,3,2,"forest_floor"),M(b,10,0,13,3,"meadow_wild"),M(b,7,10,13,13,"grass_lawn"),M(b,0,9,4,13,"farmland_crop"),M(b,4,5,6,8,"sidewalk_pave");let i=ae("snow_drift");return M(i,1,2,5,6,"ice_sheet"),M(i,0,0,3,1,"cliff_rock_face"),M(i,0,7,2,10,"forest_floor"),M(i,6,0,7,13,"dry_steppe_rock"),M(i,8,0,13,13,"desert_sand"),M(i,8,10,11,13,"dry_steppe_rock"),M(i,11,0,13,2,"cliff_rock_face"),M(i,5,8,8,9,"gravel_path"),M(i,3,11,6,13,"bare_soil"),M(i,1,11,2,13,"meadow_wild"),[{id:"shanghai_corner",nameZh:"\u4E0A\u6D77\u8857\u89D2+\u6CB3\u9053",subtitleZh:"\u5B89\u798F\u8DEF 17.05.18 \u96E8\u591C\u540C\u6B3E\u51B7\u84DD\u7070\u6CA5\u9752 + \u6696\u91D1\u5012\u5F71 \xB7 \u82CF\u5DDE\u6CB3\u77F3\u9A73\u5CB8 \xB7 \u5730\u94C1\u7BB1\u6DB5",width:q,height:q,cells:e,markings:r,sidewalkVariant:"sh_flagstone",farmlandVariant:"dry_rows",defaultModifiers:["wet_puddle"],seed:202604,subwayRow:8,pipeCol:3},{id:"tokyo_park",nameZh:"\u4E1C\u4EAC\u5DF7\u53E3+\u516C\u56ED",subtitleZh:"\u7070\u6A44\u6984\u8349\u576A \xB7 \u9526\u9CA4\u6C34\u6C60 \xB7 \u5E02\u6C11\u83DC\u56ED\u5206\u5C42\u5806\u53E0 \xB7 \u76F2\u9053\u6591\u9A6C\u7EBF",width:q,height:q,cells:a,markings:n,sidewalkVariant:"nyc_concrete",farmlandVariant:"dry_rows",defaultModifiers:["autumn_litter"],seed:88103,subwayRow:11,pipeCol:8},{id:"nyc_harbor",nameZh:"\u7EBD\u7EA6\u6D77\u6E2F+\u5DE5\u4E1A\u7801\u5934",subtitleZh:"\u94A2\u9752\u6DF1\u6D45\u6C34 \xB7 \u91CD\u578B\u6C34\u6CE5\u5806\u573A \xB7 \u9EC4\u9ED1\u8B66\u793A \xB7 \u8D27\u8FD0\u53CC\u8F68",width:q,height:q,cells:o,markings:h,sidewalkVariant:"nyc_concrete",farmlandVariant:"dry_rows",defaultModifiers:["wet_puddle"],seed:19077,subwayRow:13,pipeCol:9},{id:"kamakura_coast",nameZh:"\u9570\u4ED3\u6D77\u5CB8+\u6C99\u6EE9+\u94C1\u8F68",subtitleZh:"\u6D77\u6D6A\u6F6E\u95F4\u5E26 \xB7 \u6EE8\u6D77\u6728\u6808\u9053 \xB7 \u7901\u77F3\u5CAC\u89D2 \xB7 \u4E34\u6D77\u94C1\u8F68",width:q,height:q,cells:m,markings:u,sidewalkVariant:"boardwalk",farmlandVariant:"golden_wheat",defaultModifiers:[],seed:44192,subwayRow:10,pipeCol:5},{id:"jiangnan_water",nameZh:"\u6C5F\u5357\u6C34\u4E61+\u519C\u7530\u6E7F\u5730",subtitleZh:"\u8FD0\u6CB3\u6E38\u9C7C \xB7 5 \u5C42\u82A6\u82C7 \xB7 \u7A3B\u7530\u6D45\u6C34\u4E0E\u7EAF\u571F\u5784\u5206\u5C42 \xB7 \u5F39\u683C\u7EA4\u9053",width:q,height:q,cells:b,markings:{},sidewalkVariant:"sh_flagstone",farmlandVariant:"paddy_water",defaultModifiers:[],seed:33219,pipeCol:6},{id:"nordic_tundra",nameZh:"\u5317\u6B27\u96EA\u539F+\u51B0\u6E56/\u6208\u58C1\u8352\u539F",subtitleZh:"\u8FDE\u7EED\u98CE\u79EF\u96EA\u4E18 + \u51B0\u6E56\u6697\u9C7C \xB7 \u4E1C\u4FA7\u6208\u58C1\u788E\u77F3\u4E0E\u6C99\u6F20\u6C99\u4E18",width:q,height:q,cells:i,markings:{},sidewalkVariant:"lon_brick",farmlandVariant:"golden_wheat",defaultModifiers:[],seed:70941,pipeCol:6}]}function da(e,r,a=16){let n=[];for(let u=0;u<e.length;u+=1)for(let b=0;b<e[u].length;b+=1){let i=e[u][b];N[i]?.hasSubActors&&n.push({x:b,y:u,biome:i})}if(n.length===0)return[];let o=ve(r^5351347),h=Math.min(a,Math.max(2,Math.round(n.length*.42))),m=[];for(let u=0;u<h;u+=1){let b=n[Math.floor(o()*n.length)],i=o()*Math.PI*2,w=.28+o()*.34,t="koi_orange";if(b.biome==="ice_sheet")t="ice_shadow";else if(b.biome==="ocean_deep")t="slate_carp";else{let l=o();t=l<.34?"koi_orange":l<.58?"koi_gold":l<.78?"koi_calico":"slate_carp"}m.push({id:u,x:b.x+.25+o()*.5,y:b.y+.25+o()*.5,vx:Math.cos(i)*w,vy:Math.sin(i)*w,heading:i,phase:o()*Math.PI*2,size:b.biome==="ocean_deep"?8+Math.round(o()*3):6+Math.round(o()*3),kind:t})}return m}function ha(e,r,a){let n=r.length,o=n>0?r[0].length:0,h=(m,u)=>{let b=Math.floor(m),i=Math.floor(u);return b<0||i<0||b>=o||i>=n?!1:!!N[r[i][b]]?.hasSubActors};for(let m of e){m.phase+=a*(4.8+Math.hypot(m.vx,m.vy)*4);let u=Math.sin(m.phase*.35+m.id)*.45,b=Math.hypot(m.vx,m.vy);b<.18&&(b=.28);let i=Math.atan2(m.vy,m.vx)+u*a,w=m.x+Math.cos(i)*b*a,t=m.y+Math.sin(i)*b*a;if(h(w,t))m.x=w,m.y=t,m.vx=Math.cos(i)*b,m.vy=Math.sin(i)*b,m.heading=i;else{if(h(m.x-Math.cos(i)*b*a,t))m.vx=-Math.cos(i)*b,m.vy=Math.sin(i)*b;else if(h(w,m.y-Math.sin(i)*b*a))m.vx=Math.cos(i)*b,m.vy=-Math.sin(i)*b;else if(m.vx=-Math.cos(i)*b,m.vy=-Math.sin(i)*b,!h(m.x,m.y)){e:for(let l=0;l<n;l+=1)for(let f=0;f<o;f+=1)if(N[r[l][f]]?.hasSubActors){m.x=f+.5,m.y=l+.5;break e}}m.heading=Math.atan2(m.vy,m.vx)}}}function s(e,r,a,n,o,h,m=1){m<=.004||n<=0||o<=0||(e.fillStyle=m<.999?We(h,m):h,e.fillRect(Math.round(r),Math.round(a),Math.max(1,Math.round(n)),Math.max(1,Math.round(o))))}function x(e,r,a){return e==="sidewalk_pave"?ce[r].palette:e==="farmland_crop"?re[a].palette:N[e].palette}function de(e,r,a,n,o,h,m,u,b){let i=Math.max(.75,u),w=Math.sin(o)*1.4;e.save(),e.translate(Math.round(r),Math.round(a)),e.rotate(n);let t=m==="koi_orange"?U.koiOrange:m==="koi_gold"?U.koiGold:m==="koi_calico"?U.koiCream:m==="ice_shadow"?U.iceShadow:U.slateCarp,l=m==="koi_orange"?U.koiOrangeHi:m==="koi_gold"?U.koiCream:m==="koi_calico"?U.koiOrange:m==="ice_shadow"?U.iceShadowHi:U.slateCarpHi,f=b?.62:.92,d=h*i;s(e,-d*.45,2.2*i,d*.85,2*i,"#2b4252",b?.24:.36),s(e,-d*.3,-1.8*i,d*.72,3.6*i,t,f),s(e,d*.15,-1.4*i,d*.32,2.8*i,t,f),s(e,-.5*i,-3*i,2.2*i,1.8*i,l,f*.9),s(e,-.5*i,1.2*i,2.2*i,1.8*i,l,f*.9),s(e,-d*.1,-.9*i,d*.34,1.8*i,l,f),s(e,-d*.62,(-1.1+w*.5)*i,d*.34,2.2*i,t,f*.9),s(e,-d*.78,(-1.7+w)*i,d*.22,3.4*i,l,f*.82),e.restore()}function ke(e,r,a){let n=e.length,o=n>0?e[0].length:0,h=e[a][r],m=0;return r>0&&e[a][r-1]!==h&&(m+=1),r+1<o&&e[a][r+1]!==h&&(m+=1),a>0&&e[a-1][r]!==h&&(m+=1),a+1<n&&e[a+1][r]!==h&&(m+=1),Math.min(1,m*.5)}function ca(e,r,a,n,o,h,m,u,b,i,w=0){let t=n/X,l=N[m];s(e,r,a,n,n,P.vaultBg);for(let c=0;c<n;c+=Math.max(2,Math.round(6*t))){let _=Math.round(v(u,o,h,c)*3*t);s(e,r,a+c,n,Math.max(1,Math.round(2*t)),P.bedrockA,.35),s(e,r+_,a+c+2*t,n*.45,Math.max(1,Math.round(1*t)),P.subsoilB,.5)}let f=b!==void 0?h===b:l.undergroundKind==="subway_box",d=i!==void 0?o===i:l.undergroundKind==="utility_pipe"&&(o+h)%2===0;if(l.undergroundKind==="abyss_strata"||l.undergroundKind==="riverbed_pebble")s(e,r,a,n,n,P.siltDark,.55),s(e,r+2*t,a+10*t,n-4*t,3*t,P.aquiferWater,.42);else if(l.undergroundKind==="desert_aquifer")s(e,r,a+14*t,n,8*t,P.aquiferWater,.55);else if(l.undergroundKind==="basalt_core"||l.undergroundKind==="bedrock_fissure")for(let c=0;c<4;c+=1){let _=Math.round(v(u,o,h,90+c)*24)*t;s(e,r+_,a+c*8*t,8*t,6*t,P.bedrockB,.72)}else if(l.undergroundKind==="root_network"||l.undergroundKind==="marsh_roots"||l.undergroundKind==="permafrost_roots"){let c=l.undergroundKind==="permafrost_roots"?"#6a7f99":P.rootMid,_=l.undergroundKind==="permafrost_roots"?"#8ea5bf":P.rootLight,k=(4+v(u,o,h,11)*18)*t;s(e,r+k,a,3*t,n,c),s(e,r+k+1*t,a,1*t,n,_),s(e,r+Math.max(0,k-8*t),a+12*t,9*t,2*t,c)}if(d&&(s(e,r+11*t,a,10*t,n,P.pipeBody),s(e,r+13*t,a,3*t,n,P.pipeHighlight),s(e,r+10*t,a+7*t,12*t,3*t,P.pipeCollar),s(e,r+10*t,a+22*t,12*t,3*t,P.pipeCollar)),f){s(e,r,a+3*t,n,26*t,P.concreteShadow),s(e,r,a+3*t,n,4*t,P.concreteTop),s(e,r,a+25*t,n,4*t,P.concreteWall),s(e,r,a+11*t,n,2*t,P.railSteel),s(e,r,a+19*t,n,2*t,P.railSteel);for(let _=2;_<32;_+=7)s(e,r+_*t,a+10*t,2*t,12*t,P.rootDark,.75);let c=.65+.35*Math.sin(w*2.5+o*.7);s(e,r+14*t,a+8*t,4*t,2*t,P.tunnelGlow,c),s(e,r+14*t,a+22*t,4*t,2*t,P.tunnelGlow,c)}}function ua(e,r,a,n,o,h,m,u,b){let i=n/X;if(m==="ocean_deep"){s(e,r,a,n,n,N.ocean_deep.palette.abyss);return}if(m==="water_shallow"||m==="ice_sheet"){let w=m==="ice_sheet"?"#4d6573":N.water_shallow.palette.bedSand,t=m==="ice_sheet"?"#3d515e":N.water_shallow.palette.bedPebble;s(e,r,a,n,n,w);for(let l=0;l<6;l+=1){let f=v(u,o,h,40+l)*25*i,d=v(u,o,h,50+l)*25*i,c=(3+Math.round(v(u,o,h,60+l)*4))*i;s(e,r+f,a+d,c,Math.max(2*i,c*.65),t,.85)}if(v(u,o,h,77)>.34){let l=Math.round(Math.sin(b*2.1+o*1.1+h*.8)*1.8),f=(8+v(u,o,h,78)*16)*i,d=(14+v(u,o,h,79)*14)*i;s(e,r+f,a+d,2*i,7*i,U.seagrassDark,.88),s(e,r+f+l*i*.5,a+d-4*i,2*i,5*i,U.seagrassMid,.88),s(e,r+f+l*i,a+d-7*i,2*i,3*i,U.seagrassLight,.8)}return}if(m==="wetland_marsh"){s(e,r,a,n,n,"#3e4236");return}s(e,r,a,n,n,P.subsoilA)}function fa(e,r,a,n,o,h,m,u,b,i,w,t){if(m==="marking_overlay")return;let l=n/X,f=x(m,i,w);switch(e.save(),e.globalAlpha=t,m){case"ocean_deep":{s(e,r,a,n,n,f.base,.86);let d=Math.round((h*9+b*5)%32*l);s(e,r,a+d%Math.max(4,n-4),n,6*l,f.band,.42),s(e,r,a+(d+15*l)%Math.max(4,n-4),n,4*l,f.deep,.38);break}case"water_shallow":{s(e,r,a,n,n,f.base,.56);let d=Math.sin(b*1.9+o*.9+h*.7)*3*l;s(e,r+2*l+d,a+6*l,11*l,2*l,f.caustic,.32),s(e,r+13*l-d,a+18*l,13*l,2*l,f.caustic,.28);break}case"wetland_marsh":{s(e,r,a,n,n,f.mud,.94);for(let d=0;d<32;d+=4)for(let c=0;c<32;c+=4)J(u^17,(o*32+c)*.025,(h*32+d)*.025,2,19)>.5&&s(e,r+c*l,a+d*l,4.2*l,4.2*l,f.pool,.68);break}case"ice_sheet":{s(e,r,a,n,n,f.base,.58);for(let d=0;d<32;d+=4)for(let c=0;c<32;c+=4){let _=o*32+c,k=h*32+d;J(u^51,_*.02,k*.03,2,41)>.64&&s(e,r+c*l,a+d*l,4.2*l,4.2*l,f.glare,.28),Math.abs(J(u^119,_*.028,k*.028,2,83)-.5)<.014&&s(e,r+c*l,a+d*l,2.2*l,1.8*l,f.crack,.72)}break}case"snow_drift":{for(let d=0;d<32;d+=4)for(let c=0;c<32;c+=4){let _=ne(u,o*32+c,h*32+d,.15),k=_>.72?f.ridge:_>.52?f.lit:_>.34?f.mid:f.shadow;s(e,r+c*l,a+d*l,4.3*l,4.3*l,k)}break}case"beach_sand":{s(e,r,a,n,n,f.dryBase);for(let d=0;d<32;d+=4){let c=o*32+d;for(let _=0;_<2;_+=1){let k=8+_*16+Math.round(Math.sin(c*.07+h*1.1)*2.5);s(e,r+d*l,a+k*l,4.2*l,1.8*l,f.dryLit,.55),s(e,r+d*l,a+(k+2)*l,4.2*l,1.5*l,f.dryShade,.5)}}break}case"desert_sand":{s(e,r,a,n,n,f.base);for(let d=0;d<32;d+=2){let c=o*32+d;for(let _=0;_<2;_+=1){let k=6+_*16+Math.round(Math.sin(c*.08+h*1.4+_*2.1)*3);s(e,r+d*l,a+k*l,2.2*l,2.5*l,f.lit,.85),(d+o*7)%6<3&&s(e,r+d*l,a+(k-.5)*l,2.2*l,1*l,f.ridge,.72),s(e,r+d*l,a+(k+2.5)*l,2.2*l,3*l,f.shade,.68)}}break}case"dry_steppe_rock":{s(e,r,a,n,n,f.base);for(let d=0;d<6;d+=1){let c=v(u,o,h,500+d)*24*l,_=v(u,o,h,510+d)*24*l;s(e,r+c,a+_,5*l,3.5*l,d%2===0?f.slate:f.lit,.68)}break}case"cliff_rock_face":{s(e,r,a,n,n,f.top);for(let d=0;d<32;d+=8){let c=(14+v(u,o,h,560+d)*14)*l;s(e,r+d*l,a,7*l,c,d%16===0?f.lit:f.top),s(e,r+d*l+6*l,a,1.5*l,n,f.fissure,.8),s(e,r+d*l,a+c,7*l,n-c,f.side,.85)}break}case"bare_soil":{s(e,r,a,n,n,f.base);for(let d=0;d<8;d+=1)s(e,r+v(u,o,h,600+d)*26*l,a+v(u,o,h,610+d)*26*l,4*l,3*l,d%2===0?f.damp:f.lit,.65);break}case"farmland_crop":{let d=re[w].palette;s(e,r,a,n,n,d.soil);for(let c=2;c<32;c+=8)s(e,r,a+c*l,n,3.2*l,d.furrow),s(e,r,a+(c+3.2)*l,n,3.2*l,d.ridge),w==="paddy_water"&&s(e,r+2*l,a+(c+.5)*l,12*l,1.5*l,"#85b3bd",.42);break}case"meadow_wild":{s(e,r,a,n,n,f.base);for(let d=0;d<7;d+=1)s(e,r+v(u,o,h,650+d)*26*l,a+v(u,o,h,660+d)*26*l,5*l,4*l,d%3===0?f.shade:f.tall,.62);break}case"grass_lawn":{s(e,r,a,n,n,f.base);for(let d=0;d<6;d+=1)s(e,r+v(u,o,h,700+d)*26*l,a+v(u,o,h,710+d)*26*l,4*l,2.5*l,d%2===0?f.lit:f.shade,.48);break}case"forest_floor":{s(e,r,a,n,n,f.base);for(let d=0;d<6;d+=1)s(e,r+v(u,o,h,750+d)*24*l,a+v(u,o,h,760+d)*24*l,6*l,4*l,d%2===0?f.humus:f.moss,.68);break}case"gravel_path":{s(e,r,a,n,n,f.base);for(let d=0;d<14;d+=1)s(e,r+v(u,o,h,800+d)*28*l,a+v(u,o,h,810+d)*28*l,3*l,2.5*l,d%3===0?f.light:f.dark);break}case"rail_bed":{s(e,r,a,n,n,f.ballast);for(let d=0;d<16;d+=1)s(e,r+v(u,o,h,850+d)*28*l,a+v(u,o,h,860+d)*28*l,3*l,2.5*l,d%2===0?f.ballastLit:f.ballastDark);break}case"industrial_yard":{s(e,r,a,n,n,f.base),s(e,r,a,n,1.5*l,f.joint),s(e,r,a,1.5*l,n,f.joint),s(e,r+4*l,a+20*l,24*l,2.5*l,f.tyre,.35);break}case"asphalt_road":{s(e,r,a,n,n,f.base);for(let d=0;d<32;d+=2)for(let c=0;c<32;c+=4){let _=o*32+c,k=h*32+d;Be(_/32,1+k/32,_,k,!1)===1&&s(e,r+c*l,a+d*l,4*l,2*l,f.tyreBand,.62)}for(let d=0;d<14;d+=1)s(e,r+v(u,o,h,950+d)*29*l,a+v(u,o,h,960+d)*29*l,2*l,1.5*l,d%2===0?f.grainLit:f.grainDark,.56);break}case"cobble_historic":{s(e,r,a,n,n,f.grout);for(let d=0;d<4;d+=1){let c=d%2===0?0:4;for(let _=-1;_<4;_+=1){let k=r+(_*8+c+1)*l,p=a+(d*8+1)*l,g=Math.max(r,k),C=Math.min(r+n,k+6.5*l);if(C>g){let K=v(u,o*4+_,h*4+d,980);s(e,g,p,C-g,6.5*l,K>.65?f.stoneLit:K<.25?f.stoneAlt:f.base)}}}break}case"sidewalk_pave":{let d=ce[i].palette;if(s(e,r,a,n,n,d.grout),i==="sh_flagstone")for(let c=0;c<n;c++){let _=0,k=-1;for(let p=0;p<=n;p++){let g=p===n?-1:Ce(o+(p+.5)/n,h+(c+.5)/n,!1);k!==g&&(p>_&&s(e,r+_,a+c,p-_,1,k===2?d.speck:k===5?d.highlight:d.base),k=g,_=p)}}else if(i==="nyc_concrete")s(e,r+1*l,a+1*l,30*l,30*l,d.base),s(e,r+1*l,a+1*l,30*l,1.5*l,d.highlight,.58);else if(i==="lon_brick")for(let c=0;c<4;c+=1){let _=c%2===0?0:5;for(let k=-1;k<4;k+=1){let p=r+(k*10+_+1)*l,g=Math.max(r,p),C=Math.min(r+n,p+8.5*l);C>g&&s(e,g,a+(c*8+1)*l,C-g,6.5*l,v(u,o*3+k,h*4+c,967)<.18?d.tileAlt:d.base)}}else for(let c=0;c<4;c+=1){let _=a+(c*8+1)*l;s(e,r,_,n,6.5*l,c%2===0?d.base:d.tileAlt),s(e,r,_,n,1.2*l,d.highlight,.45)}break}case"plaza_plinth":{s(e,r,a,n,n,f.grout);for(let d=0;d<2;d++)for(let c=0;c<2;c++){let _=v(u,o*2+c,h*2+d,989),k=r+(c*16+1)*l,p=a+(d*16+1)*l;s(e,k,p,15*l,15*l,_<.15?f.alt:f.base),_>.68&&s(e,k,p,10*l,l,f.highlight,.55)}break}}e.restore()}function ma(e,r,a,n,o,h,m,u,b,i,w){let t=n/X,l=x(m,"sh_flagstone",i),f=Math.round(Math.sin(b*2.1+o*.9+h*.6)*1.1);if(m==="farmland_crop"){let d=re[i].palette;for(let c=3;c<30;c+=8)for(let _=3;_<30;_+=7)s(e,r+(_-.5)*t,a+(c+2)*t,4*t,2*t,"#333130",.45),s(e,r+_*t,a+c*t,3.2*t,2.8*t,d.cropDark),s(e,r+(_+f*.35)*t,a+(c-1.8)*t,3*t,2.5*t,d.cropLight),i==="golden_wheat"&&s(e,r+(_+f*.7)*t,a+(c-3.5)*t,2*t,2.2*t,"#dec06f")}else if(m==="wetland_marsh"){let d=2+(v(u,o,h,1325)>.4?1:0);for(let c=0;c<d;c+=1){let _=(5+v(u,o,h,1320+c)*18)*t,k=(10+v(u,o,h,1321+c)*12)*t;s(e,r+_,a+k,1.8*t,8*t,l.reedDark),s(e,r+_+(2.5+f*.4)*t,a+k-3*t,1.8*t,10*t,"#5c7554"),s(e,r+_+(2.5+f*.7)*t,a+k-4.5*t,2.2*t,3*t,l.reedTip)}}else if(m==="rail_bed")if(w){for(let d=2;d<32;d+=8)s(e,r+d*t,a+2*t,3.5*t,28*t,l.sleeper),s(e,r+d*t,a+3*t,1*t,26*t,l.sleeperLit,.65);s(e,r,a+8*t,n,2*t,l.railShade),s(e,r,a+8*t,n,1.2*t,l.railSteel),s(e,r,a+22*t,n,2*t,l.railShade),s(e,r,a+22*t,n,1.2*t,l.railSteel)}else{for(let d=2;d<32;d+=8)s(e,r+2*t,a+d*t,28*t,3.5*t,l.sleeper),s(e,r+3*t,a+d*t,26*t,1*t,l.sleeperLit,.65);s(e,r+8*t,a,2*t,n,l.railShade),s(e,r+8*t,a,1.2*t,n,l.railSteel),s(e,r+22*t,a,2*t,n,l.railShade),s(e,r+22*t,a,1.2*t,n,l.railSteel)}else if(m==="grass_lawn"){let d=v(u,o,h,1370);if(d>.25){let c=(6+d*18)*t,_=(8+v(u,o,h,1371)*16)*t;s(e,r+c,a+_,1.6*t,3.5*t,l.shade),s(e,r+c+(2+f*.4)*t,a+_-1.5*t,1.6*t,4.5*t,l.clover)}}else if(m==="meadow_wild"){let d=v(u,o,h,1360),c=(6+d*18)*t,_=(8+v(u,o,h,1361)*16)*t;s(e,r+c,a+_,2*t,4*t,l.shade),s(e,r+c+f*.5*t,a+_-2*t,2.5*t,2.5*t,d>.55?l.flowerYellow:l.flowerWhite)}else if(m==="forest_floor"){let d=v(u,o,h,1380);d>.28&&(s(e,r+7*t,a+18*t,11*t,2.8*t,l.twig),s(e,r+9*t,a+17*t,5*t,1.5*t,"#78634f")),d>.52&&(s(e,r+15*t,a+7*t,3*t,2*t,l.leafA),s(e,r+18*t,a+9*t,2.5*t,2*t,l.leafB))}else if(m==="dry_steppe_rock")v(u,o,h,1350)>.35&&(s(e,r+9*t,a+12*t,7*t,4*t,l.slate),s(e,r+10*t,a+10*t,5*t,2.5*t,l.lit),s(e,r+20*t,a+18*t,2*t,4*t,l.scrub));else if(m==="asphalt_road")v(u,o,h,1301)>.86&&(s(e,r+10*t,a+12*t,12*t,6*t,l.manhole),s(e,r+12*t,a+13*t,8*t,4*t,l.crack));else if(m==="industrial_yard"){let d=v(u,o,h,1301);d>.62?s(e,r+9*t,a+9*t,10*t,6*t,l.stain,.72):d<.25&&s(e,r+5*t,a+7*t,11*t,6*t,l.rust,.78)}}function ba(e,r,a,n,o,h){let m=r.length,u=m>0?r[0].length:0,b=Math.max(2,Math.round(a/10)),i=X/a;if(h.wet_puddle){let w=Q.wet_puddle.palette;for(let l=0;l<m;l+=1)for(let f=0;f<u;f+=1)if(!N[r[l][f]].isWater){s(e,f*a,l*a,a,a,w.dampShade,.14);for(let d=0;d<a;d+=b)for(let c=0;c<a;c+=b){let _=(f*a+c)*i,k=(l*a+d)*i,p=Me(n,_,k);if(p>.28){s(e,f*a+c,l*a+d,b+.4,b+.4,w.puddleTint,Math.min(.55,p*.62));let g=Ae(n,_,0,p);g>0?s(e,f*a+c,l*a+d,b+.4,b*.85,g===2?w.amberHot:w.amberGlow,.55):p>.62&&(c+d)%12<3&&s(e,f*a+c,l*a+d,b,Math.max(1,b*.5),w.sheen,.36)}}}let t=Math.min(48,u*4);for(let l=0;l<t;l+=1){let f=(v(n,l,0,501)*u*a+o*22)%(u*a),d=(v(n,0,l,502)*m*a+o*96)%(m*a);s(e,f,d,1.5,6,w.ripple,.42),s(e,f-1,d+5,1.5,4,w.ripple,.34)}}if(h.snow_cover){let w=Q.snow_cover.palette;for(let t=0;t<m;t+=1)for(let l=0;l<u;l+=1){let f=r[t][l];if(f==="snow_drift"||N[f].isWater)continue;let d=ke(r,l,t);for(let c=0;c<a;c+=b)for(let _=0;_<a;_+=b){let k=(l*a+_)*i,p=(t*a+c)*i,g=ne(n,k,p,d);if(g>.56){let C=g>.78?w.snowLit:g>.65?w.snowMid:w.snowShade;s(e,l*a+_,t*a+c,b+.4,b+.4,C,g>.7?.92:.72)}}}}if(h.autumn_litter){let w=Q.autumn_litter.palette,t=[w.leafAmber,w.leafRust,w.leafOchre,w.leafBrown];for(let l=0;l<m;l+=1)for(let f=0;f<u;f+=1){if(N[r[l][f]].isWater)continue;let d=ke(r,f,l);for(let c=0;c<a;c+=b)for(let _=0;_<a;_+=b){let k=(f*a+_)*i,p=(l*a+c)*i;if(ye(n,k,p,d)>0){let C=Math.floor(v(n,Math.floor(k),Math.floor(p),317)*4)%4;s(e,f*a+_,l*a+c,3,2,t[C],.9)}}}}}function _a(e,r,a,n,o,h,m,u,b=!1){let i=n/X,w=ue;if(o==="crosswalk")if(b)for(let t=2;t<30;t+=8)s(e,r+t*i,a+2*i,4.5*i,28*i,w.whitePaint),v(u,h,m,1100+t)>.4&&s(e,r+(t+1.5)*i,a+12*i,2*i,5*i,w.whiteWorn,.65);else for(let t=2;t<30;t+=8)s(e,r+2*i,a+t*i,28*i,4.5*i,w.whitePaint),v(u,h,m,1100+t)>.4&&s(e,r+12*i,a+(t+1.5)*i,5*i,2*i,w.whiteWorn,.65);else if(o==="lane_dash")b?(s(e,r+14*i,a+4*i,3.2*i,11*i,w.yellowPaint),s(e,r+14*i,a+20*i,3.2*i,8*i,w.yellowShade)):(s(e,r+4*i,a+14*i,11*i,3.2*i,w.yellowPaint),s(e,r+20*i,a+14*i,8*i,3.2*i,w.yellowShade));else if(o==="tactile_strip"){s(e,r+1*i,a+11*i,30*i,9*i,w.yellowPaint);for(let t=4;t<29;t+=5)s(e,r+t*i,a+13*i,2.2*i,2.2*i,w.yellowShade),s(e,r+t*i,a+16.5*i,2.2*i,2.2*i,w.yellowShade)}else if(o==="port_hazard"){s(e,r,a+2*i,n,8*i,w.hazardDark);for(let t=-4;t<34;t+=8){let l=Math.max(r,r+t*i),f=Math.min(r+n,r+(t+4)*i)-l;f>0&&s(e,l,a+2*i,f,8*i,w.yellowPaint)}}else o==="parking_bay"&&(s(e,r+2*i,a+2*i,28*i,2.5*i,w.whitePaint),s(e,r+2*i,a+2*i,2.5*i,28*i,w.whitePaint),s(e,r+27.5*i,a+2*i,2.5*i,28*i,w.whiteWorn))}function pa(e,r,a,n,o,h,m,u,b,i,w){if(i)return;let t=r.length,l=t>0?r[0].length:0,f=a*o,d=n*o,c=o/X,_=r[n][a],k=N[_],p=x(_,u,b),g=(y,H)=>a+y<0||n+H<0||a+y>=l||n+H>=t?_:r[n+H][a+y],C=g(0,-1),K=g(0,1),B=g(-1,0),W=g(1,0);if(k.hasHardSkirt&&k.skirtHeightPx>0){let y=k.skirtHeightPx*c;K!==_&&(le(_,K)==="hard_curb"||N[K].isWater)&&N[K].priority<k.priority&&(s(e,f,d+o-y,o,y,p.curbSide||"#525766"),s(e,f,d+o-y,o,1.4*c,p.highlight||"#a6a093",.8),s(e,f,d+o,o,2.2*c,p.ao||"#363b4d",.7)),W!==_&&N[W].priority<k.priority&&le(_,W)==="hard_curb"&&(s(e,f+o-1.5*c,d,1.5*c,o,p.curbSide||"#525766",.9),s(e,f+o,d,1.5*c,o,p.ao||"#363b4d",.55))}let O=[{dir:"N",nb:C},{dir:"S",nb:K},{dir:"W",nb:B},{dir:"E",nb:W}];for(let y of O){if(y.nb===_)continue;let H=le(_,y.nb),S=N[y.nb],Z=x(y.nb,u,b);if(H==="shoreline_foam"){if(_==="beach_sand"&&S.isWater){let V=p.wetBand||"#786953",G=Z.foam||"#c6dce3",E=w?Math.sin(m*2.5+(y.dir==="N"||y.dir==="S"?a:n)*1.2)*2.2*c:0;y.dir==="N"?(s(e,f,d,o,6*c,V,.85),w&&s(e,f+2*c,d+Math.max(0,2*c+E),o-4*c,2*c,G,.85)):y.dir==="S"?(s(e,f,d+o-6*c,o,6*c,V,.85),w&&s(e,f+2*c,d+o-4*c-E,o-4*c,2*c,G,.85)):y.dir==="W"?(s(e,f,d,6*c,o,V,.85),w&&s(e,f+Math.max(0,2*c+E),d+2*c,2*c,o-4*c,G,.85)):(s(e,f+o-6*c,d,6*c,o,V,.85),w&&s(e,f+o-4*c-E,d+2*c,2*c,o-4*c,G,.85))}_==="ocean_deep"&&y.nb==="water_shallow"&&(y.dir==="N"&&s(e,f,d,o,6*c,"#2e5d75",.65),y.dir==="S"&&s(e,f,d+o-6*c,o,6*c,"#2e5d75",.65),y.dir==="W"&&s(e,f,d,6*c,o,"#2e5d75",.65),y.dir==="E"&&s(e,f+o-6*c,d,6*c,o,"#2e5d75",.65))}else if(H==="organic_soil"&&S.priority>k.priority){let V=N.bare_soil.palette.base,G=Z.base||Z.lit||Z.mid||"#556650",E=8,R=o/E;for(let T=0;T<E;T+=1){let I=(1.5+J(h,a*2+(y.dir==="N"||y.dir==="S"?T*.4:0),n*2+(y.dir==="W"||y.dir==="E"?T*.4:0),2,77)*5)*c;y.dir==="N"?(s(e,f+T*R,d,R+.5,I+1.5*c,V,.42),s(e,f+T*R,d,R+.5,I,G,.92)):y.dir==="S"?(s(e,f+T*R,d+o-I-1.5*c,R+.5,I+1.5*c,V,.42),s(e,f+T*R,d+o-I,R+.5,I,G,.92)):y.dir==="W"?(s(e,f,d+T*R,I+1.5*c,R+.5,V,.42),s(e,f,d+T*R,I,R+.5,G,.92)):(s(e,f+o-I-1.5*c,d+T*R,I+1.5*c,R+.5,V,.42),s(e,f+o-I,d+T*R,I,R+.5,G,.92))}}else if(H==="creeping_overhang"&&(y.nb==="grass_lawn"||y.nb==="meadow_wild"||y.nb==="forest_floor"||y.nb==="farmland_crop")){let G=Z.base||"#4e5f53",E=Z.lit||Z.clover||"#64765e";for(let R=0;R<6;R+=1){let T=(1.5+v(h,a,n,2100+R+y.dir.charCodeAt(0))*3.2)*c,F=(2+R*5)*c;y.dir==="N"?(s(e,f+F,d,2.5*c,T,G,.92),s(e,f+F,d+T-1.2*c,1.5*c,1.5*c,E,.95)):y.dir==="S"?(s(e,f+F,d+o-T,2.5*c,T,G,.92),s(e,f+F,d+o-T,1.5*c,1.5*c,E,.95)):y.dir==="W"?(s(e,f,d+F,T,2.5*c,G,.92),s(e,f+T-1.2*c,d+F,1.5*c,1.5*c,E,.95)):(s(e,f+o-T,d+F,T,2.5*c,G,.92),s(e,f+o-T,d+F,1.5*c,1.5*c,E,.95))}}}}function Ie(e,r,a={}){let n=r.length,o=n>0?r[0].length:0;if(o===0||n===0)return;let h=a.cellPx??X,m=a.seed??2026,u=a.tick??0,b={...he,...a.layers??{}},i=a.modifiers??{},w=a.sidewalkVariant??"sh_flagstone",t=a.farmlandVariant??"dry_rows",l=!!a.noWarp,f=Math.max(0,Math.min(1,a.xray??0)),d=a.waveFoam!==!1,c=a.showAboveGroundStack!==!1;e.imageSmoothingEnabled=!1,e.clearRect(0,0,o*h,n*h);let _=f>0?Math.max(.14,1-f*.88):1,k=f>0?Math.max(.14,1-f*.9):1;if(b["L-3"])for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1)ca(e,g*h,p*h,h,g,p,r[p][g],m,a.subwayRow,a.pipeCol,u);if(b["L-2"]){e.save(),e.globalAlpha=f>.35?Math.max(.2,1-(f-.35)*1.15):1;for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1)ua(e,g*h,p*h,h,g,p,r[p][g],m,u);e.restore()}if(b["L-1"]&&a.fishActors&&a.fishActors.length>0){let p=h/X;for(let g of a.fishActors){let C=Math.max(0,Math.min(o-1,Math.floor(g.x))),K=Math.max(0,Math.min(n-1,Math.floor(g.y))),B=r[K][C];N[B]?.hasSubActors&&de(e,g.x*h,g.y*h,g.heading,g.phase,g.size,g.kind,p,B==="ice_sheet")}}if(b.L0)for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1)fa(e,g*h,p*h,h,g,p,r[p][g],m,u,w,t,_);if(b.L0&&a.markings){e.save(),e.globalAlpha=Math.max(.25,k);for(let[p,g]of Object.entries(a.markings)){let[C,K]=p.split(","),B=Number(C),W=Number(K);if(B>=0&&W>=0&&B<o&&W<n){let O=!1;if(g==="crosswalk"){let y=a.markings[`${B-1},${W}`]==="crosswalk"||a.markings[`${B+1},${W}`]==="crosswalk",H=a.markings[`${B},${W-1}`]==="crosswalk"||a.markings[`${B},${W+1}`]==="crosswalk";O=y&&!H}else if(g==="lane_dash"){let y=a.markings[`${B},${W-1}`]==="lane_dash"||a.markings[`${B},${W+1}`]==="lane_dash",H=a.markings[`${B-1},${W}`]==="lane_dash"||a.markings[`${B+1},${W}`]==="lane_dash";O=y&&!H}_a(e,B*h,W*h,h,g,B,W,m,O)}}e.restore()}if(b["L+1"]){e.save(),e.globalAlpha=k;for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1)pa(e,r,g,p,h,m,u,w,t,l,d);e.restore()}if(b["L+2"]&&c){e.save(),e.globalAlpha=k;for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1){let C=r[p][g],K=C==="rail_bed"&&(g>0&&r[p][g-1]==="rail_bed"||g+1<o&&r[p][g+1]==="rail_bed")&&!(p>0&&r[p-1][g]==="rail_bed"||p+1<n&&r[p+1][g]==="rail_bed");ma(e,g*h,p*h,h,g,p,C,m,u,t,K)}e.restore()}if(b["L+3"]){if(e.save(),e.globalAlpha=Math.max(.28,k),ba(e,r,h,m,u,i),d)for(let p=0;p<n;p+=1)for(let g=0;g<o;g+=1){let C=r[p][g];if(C==="water_shallow"||C==="ocean_deep"){let K=v(m,g,p,1701),B=(u*.9+K*4)%2;if(B<1&&K>.35){let W=(2+B*6)*(h/32),O=(g+.25+K*.5)*h,y=(p+.25+v(m,g,p,1706)*.5)*h;s(e,O-W,y,W*2,1.5,"#c8dfe8",(1-B)*.48)}}}e.restore()}if(a.showGridLines){e.save(),e.strokeStyle="rgba(180,200,230,0.16)",e.lineWidth=1;for(let p=0;p<=o;p+=1)e.beginPath(),e.moveTo(p*h+.5,0),e.lineTo(p*h+.5,n*h),e.stroke();for(let p=0;p<=n;p+=1)e.beginPath(),e.moveTo(0,p*h+.5),e.lineTo(o*h,p*h+.5),e.stroke();e.restore()}a.hoverCell&&a.hoverCell.x>=0&&a.hoverCell.y>=0&&a.hoverCell.x<o&&a.hoverCell.y<n&&(e.save(),e.strokeStyle="#5eead4",e.lineWidth=2,e.strokeRect(a.hoverCell.x*h+1,a.hoverCell.y*h+1,h-2,h-2),e.restore())}function De(e,r,a,n,o=26){let h=a+n,m=Math.floor(Math.min((e-24)/(h*.5),(r-o-30)/(h*.25))),u=Math.max(4,m-m%4),b=u/2,i=h*b*.5,w=Math.round(e*.5+(n-a)*u*.25),t=Math.round((r-i-o)*.5+8);return{originX:w,originY:t,tileW:u,tileH:b,slabDepth:o}}function $(e,r,a,n=0){return[a.originX+(e-r)*(a.tileW*.5),a.originY+(e+r)*(a.tileH*.5)-n]}function ga(e,r,a,n,o){let h=e-a.originX,m=r-a.originY,u=a.tileW*.5,b=a.tileH*.5,i=Math.floor((h/u+m/b)*.5),w=Math.floor((m/b-h/u)*.5);return i<0||w<0||i>=n||w>=o?null:{x:i,y:w}}function ge(e,r,a,n,o,h,m=1){for(let u=0;u<o;u++){let b=Math.min(u,o-u-1)*2+1;s(e,r-b,a+u,b*2,1,h,m)}}function ie(e,r,a,n,o,h,m,u,b,i,w=1){if(!(h<=0))for(let t=0;t<n/2;t++){let l=a+o-Math.floor((t+1)/2);b&&s(e,r-t-1,l,1,h,m,w),i&&s(e,r+t,l,1,h,u,w)}}function Ve(e,r,a){let n=2*e+1-a,o=4*r+2,h=(n+o)/(2*a),m=(o-n)/(2*a);return h>=0&&h<1&&m>=0&&m<1?[h,m]:null}function Oe(e,r,a){for(let n of a){let o=!1;for(let h=0,m=n.length-1;h<n.length;m=h++){let[u,b]=n[h],[i,w]=n[m];b>r!=w>r&&e<u+(r-b)*(i-u)/(w-b)&&(o=!o)}if(o)return!0}return!1}function Ge(e,r,a){let n=(299*e+587*r+114*a)/1e3;return Math.min(12,Math.floor(n-Se))}function Ae(e,r,a,n){if(n<=.42)return 0;let o=(r-a)/31,h=Math.floor(o);if(v(e,h,1,197)<.51)return 0;let m=.23+.54*v(e,h,0,223),u=v(e,h,Math.floor((r+a)/4),197),b=Math.abs(o-h-m+(u-.5)*.09);return b>.125||u<.12?0:b<.055&&n>.59?2:1}var Ee=new WeakMap,se=Object.fromEntries(Object.entries(Q.wet_puddle.palette).map(([e,r])=>[e,z(r)])),we=Object.fromEntries(Object.entries(Q.snow_cover.palette).map(([e,r])=>[e,z(r)]));function wa(e,r,a,n,o){let{tileW:h,tileH:m}=a,u=r[0].length,b=r.length,i=n.seed??2026,w=o["L+3"]?n.modifiers:void 0,t=n.buildingShadows,l=JSON.stringify([r,h,i,o["L+1"],n.noWarp,n.waveFoam,n.sidewalkVariant,n.farmlandVariant,n.markings,w,t]),f=Ee.get(e);if(f?.key===l)return f.atlas;let d=document.createElement("canvas");d.width=u*X,d.height=b*X;let c=d.getContext("2d",{willReadFrequently:!0});Ie(c,r,{seed:i,markings:n.markings,sidewalkVariant:n.sidewalkVariant,farmlandVariant:n.farmlandVariant,noWarp:n.noWarp,waveFoam:n.waveFoam,layers:{"L-3":!1,"L-2":!1,"L-1":!1,"L+1":o["L+1"],"L+2":!1,"L+3":!1}});let _=c.getImageData(0,0,d.width,d.height).data,k=f?.atlas??document.createElement("canvas");k.width=u*h,k.height=b*m;let p=k.getContext("2d"),g=p.createImageData(k.width,k.height),C=g.data,K=[];for(let W=0;W<m;W++)for(let O=0;O<h;O++){let y=Ve(O,W,h);y&&K.push([O,W,y[0],y[1]])}let B=(W,O,y)=>{for(let H=0;H<3;H++)C[W+H]+=(O[H]-C[W+H])*y};for(let W=0;W<b;W++)for(let O=0;O<u;O++){let y=r[W][O],H=N[y],S=H.category==="urban_hard",Z=y==="snow_drift"||w?.snow_cover&&!H.isWater;for(let[V,G,E,R]of K){let T=(O+E)*X,F=(W+R)*X,I=(Math.floor(F)*d.width+Math.floor(T))*4,L=((W*m+G)*k.width+O*h+V)*4;for(let A=0;A<4;A++)C[L+A]=_[I+A];if(w?.wet_puddle&&!H.isWater){let A=Me(i,T,F);B(L,se.dampShade,.16),A>.28&&B(L,se.puddleTint,.56*A);let D=S?Ae(i,T,F,A):0;D&&B(L,D===2?se.amberHot:se.amberGlow,D===2?.79:.46)}if(Z){let A=ne(i,T,F,y==="snow_drift"?.15:0);A>.55&&B(L,A>.77?we.snowLit:A>.65?we.snowMid:we.snowShade,.9)}if(t&&Oe(O+E,W+R,t)){let A=Ge(C[L],C[L+1],C[L+2]);for(let D=0;D<3;D++)C[L+D]-=A}}}return p.putImageData(g,0,0),Ee.set(e,{key:l,atlas:k}),k}function ka(e,r,a={}){let n=r.length,o=n>0?r[0].length:0,h=e.canvas.width,m=e.canvas.height,u=De(h,m,o,n,Math.round(Math.min(30,Math.max(18,m*.08))));if(o===0||n===0)return u;let b=a.seed??2026,i=a.tick??0,w={...he,...a.layers??{}},t=a.modifiers??{},l=a.sidewalkVariant??"sh_flagstone",f=a.farmlandVariant??"dry_rows",d=!!a.noWarp,c=Math.max(0,Math.min(1,a.xray??0)),_=a.waveFoam!==!1,k=a.showAboveGroundStack!==!1,{tileW:p,tileH:g,slabDepth:C}=u,K=p*.5,B=g*.5,W=Math.max(.55,p/44);if(e.imageSmoothingEnabled=!1,e.clearRect(0,0,h,m),s(e,0,0,h,m,"#293347"),w["L-3"]&&c>.08)for(let H=0;H<n;H+=1)for(let S=0;S<o;S+=1){let[Z,V]=$(S,H,u,-C*.55);if(ge(e,Z,V,p,g,P.vaultBg),H===(a.subwayRow??-1)){ge(e,Z,V,p,g,P.concreteShadow);let G=$(S,H+.28,u,-C*.45),E=$(S+1,H+.28,u,-C*.45);e.strokeStyle="#c4d2e8",e.lineWidth=2.6,e.beginPath(),e.moveTo(G[0],G[1]),e.lineTo(E[0],E[1]),e.stroke();let R=$(S,H+.72,u,-C*.45),T=$(S+1,H+.72,u,-C*.45);e.beginPath(),e.moveTo(R[0],R[1]),e.lineTo(T[0],T[1]),e.stroke(),s(e,Z-3,V+B-2,6,3,"#e3bb74",.82+.18*Math.sin(i*2.5+S))}if(S===(a.pipeCol??-1)){let G=$(S+.5,H,u,-C*.42),E=$(S+.5,H+1,u,-C*.42);e.strokeStyle=P.pipeHighlight,e.lineWidth=Math.max(4,p*.18),e.beginPath(),e.moveTo(G[0],G[1]),e.lineTo(E[0],E[1]),e.stroke(),e.strokeStyle=P.pipeCollar,e.lineWidth=2,e.beginPath(),e.moveTo((G[0]+E[0])*.5-3,(G[1]+E[1])*.5),e.lineTo((G[0]+E[0])*.5+3,(G[1]+E[1])*.5),e.stroke()}N[r[H][S]].undergroundKind==="root_network"&&(s(e,Z-5,V+B-1,10,2,P.rootLight,.85),s(e,Z-1,V+B-4,2,8,P.rootMid,.85))}let O=c>0?Math.max(.18,1-c*.88):1,y=w.L0?wa(e,r,u,a,w):null;for(let H=0;H<=o+n-2;H+=1)for(let S=0;S<o;S+=1){let Z=H-S;if(Z<0||Z>=n)continue;let V=r[Z][S],G=N[V],E=x(V,l,f),R=d||!w["L+1"]?0:Math.round(G.elevationPx*W),[T,F]=$(S,Z,u,R);if(w["L-2"]&&G.hasSubActors){let[I,L]=$(S,Z,u,R-4),A=V==="ocean_deep"?E.abyss:V==="ice_sheet"?"#4d6573":"#666050";ge(e,I,L,p,g,A,Math.max(.45,O));for(let D=0;D<3;D+=1){let j=I+(v(b,S,Z,30+D)-.5)*K*.9,Y=L+B+(v(b,S,Z,40+D)-.5)*B*.8;s(e,j,Y,3,2,"#4d524e",.72*O)}}if(y){let I=e.globalAlpha;if(e.globalAlpha=I*O,e.drawImage(y,S*p,Z*g,p,g,T-K,F,p,g),e.globalAlpha=I,G.isWater&&w["L+3"]&&_&&V!=="ice_sheet"){let L=Math.sin(i*1.9+S*.9+Z*.7)*3;s(e,T-4+L,F+B,7,1,E.caustic||E.crest||"#acc3d6",.42*O)}}if(w["L+1"]&&!d){let I=Z+1<n?Math.round(N[r[Z+1][S]].elevationPx*W):-C*.65,L=S+1<o?Math.round(N[r[Z][S+1]].elevationPx*W):-C*.65,A=Z+1<n?Math.max(0,R-I):Math.max(4,C+R),D=S+1<o?Math.max(0,R-L):Math.max(4,C+R),j=Z+1<n?E.curbSide||"#5b5f6e":P.concreteWall,Y=S+1<o?E.ao||"#3e4252":P.bedrockA;if((A>.5||D>.5)&&(ie(e,T,F,p,g,Math.max(A,0),j,Y,A>.5&&Z+1<n,!1,O),ie(e,T,F,p,g,Math.max(D,0),j,Y,!1,D>.5&&S+1<o,O)),Z===n-1||S===o-1){let te=Z===n-1,oe=S===o-1;ie(e,T,F,p,g,C+Math.max(0,R),P.subsoilA,P.bedrockA,te,oe,.96),oe&&Z===(a.subwayRow??-1)&&(ie(e,T,F+6,p,g,12,P.concreteTop,P.concreteShadow,!1,!0,.98),s(e,T+K*.42,F+g+7,5,3,P.tunnelGlow,.9)),te&&S===(a.pipeCol??-1)&&(s(e,T-K*.55,F+B+10,7,6,P.pipeHighlight,.95),s(e,T-K*.55+2,F+B+12,3,2,P.vaultBg,.9))}}if(w["L-1"]&&G.hasSubActors&&a.fishActors){for(let I of a.fishActors)if(Math.floor(I.x)===S&&Math.floor(I.y)===Z){let[L,A]=$(I.x,I.y,u,R-1);de(e,L,A,I.heading,I.phase,I.size*.78,I.kind,Math.max(.75,p/44),V==="ice_sheet")}}if(w["L+3"]&&!G.isWater){let I=ke(r,S,Z);if(t.autumn_litter){let L=Q.autumn_litter.palette,A=[L.leafAmber,L.leafRust,L.leafOchre,L.leafBrown];for(let D=0;D<4;D+=1){let j=v(b,S,Z,1900+D),Y=v(b,S,Z,1910+D);if(ye(b,(S+j)*32,(Z+Y)*32,I)>0){let[te,oe]=$(S+j,Z+Y,u,R);s(e,te,oe,3,2,A[(D+S+Z)%4],.92*O)}}}}if(w["L+2"]&&k){let I=Math.round(Math.sin(i*2.1+S*.9+Z*.6)*1.1);if(e.save(),e.globalAlpha=O,V==="farmland_crop"){let L=re[f].palette;for(let A=0;A<2;A+=1)for(let D=0;D<2;D+=1){let[j,Y]=$(S+.25+D*.5,Z+.28+A*.44,u,R);s(e,j-3,Y-1,6,2.5,"#2f323b",.4),s(e,j-2.5,Y-3,5,3,L.cropDark),s(e,j-2+I*.4,Y-5.5,4,3,L.cropLight),s(e,j-1+I*.7,Y-(f==="golden_wheat"?8.5:7),2.5,2.5,f==="golden_wheat"?"#dec06f":L.cropLight)}}else if(V==="wetland_marsh")for(let L=0;L<3;L+=1){let[A,D]=$(S+.2+v(b,S,Z,1320+L)*.6,Z+.2+v(b,S,Z,1325+L)*.6,u,R);s(e,A,D-9,1.8,9,E.reedDark),s(e,A+I*.5,D-12,1.8,5,"#5c7554"),s(e,A+I*.8,D-14,2.4,3.2,E.reedTip)}else if(V==="grass_lawn"&&v(b,S,Z,1370)>.28){let[L,A]=$(S+.3+v(b,S,Z,1371)*.4,Z+.3+v(b,S,Z,1372)*.4,u,R);s(e,L,A-3,1.8,3.5,E.shade),s(e,L+2+I*.3,A-4.5,1.8,5,E.clover)}else if(V==="meadow_wild"&&v(b,S,Z,1360)>.2){let[L,A]=$(S+.5,Z+.5,u,R);s(e,L-1,A-5,2,5,E.shade),s(e,L-1+I*.5,A-6.5,2.5,2.5,v(b,S,Z,1365)>.5?E.flowerYellow:E.flowerWhite)}else if(V==="forest_floor"&&v(b,S,Z,1380)>.35){let[L,A]=$(S+.5,Z+.5,u,R);s(e,L-5,A-3,10,3,E.twig),s(e,L-2,A-4.5,5,2,E.leafB)}else if(V==="rail_bed"){let L=(S>0&&r[Z][S-1]==="rail_bed"||S+1<o&&r[Z][S+1]==="rail_bed")&&!(Z>0&&r[Z-1][S]==="rail_bed"||Z+1<n&&r[Z+1][S]==="rail_bed");for(let A=0;A<2;A+=1){let D=.25+A*.5,j=L?$(S+D,Z+.1,u,R+1):$(S+.1,Z+D,u,R+1),Y=L?$(S+D,Z+.9,u,R+1):$(S+.9,Z+D,u,R+1);e.strokeStyle=E.sleeper,e.lineWidth=Math.max(2.5,g*.16),e.beginPath(),e.moveTo(j[0],j[1]),e.lineTo(Y[0],Y[1]),e.stroke()}for(let A of[.28,.72]){let D=L?$(S,Z+A,u,R+2.5):$(S+A,Z,u,R+2.5),j=L?$(S+1,Z+A,u,R+2.5):$(S+A,Z+1,u,R+2.5);e.strokeStyle=E.railShade,e.lineWidth=2.6,e.beginPath(),e.moveTo(D[0],D[1]+1),e.lineTo(j[0],j[1]+1),e.stroke(),e.strokeStyle=E.railSteel,e.lineWidth=1.6,e.beginPath(),e.moveTo(D[0],D[1]),e.lineTo(j[0],j[1]),e.stroke()}}else if(V==="asphalt_road"&&v(b,S,Z,1301)>.88){let[L,A]=$(S+.5,Z+.5,u,R);s(e,L-5,A-2.5,10,5,E.manhole),s(e,L-3,A-1.5,6,3,E.crack)}else if(V==="dry_steppe_rock"&&v(b,S,Z,1350)>.42){let[L,A]=$(S+.5,Z+.5,u,R);s(e,L-4,A-4,8,4,E.slate),s(e,L-3,A-6,6,3,E.lit),s(e,L+3,A-5,2,4,E.scrub)}e.restore()}a.hoverCell&&a.hoverCell.x===S&&a.hoverCell.y===Z&&(e.strokeStyle="#5eead4",e.lineWidth=2,e.beginPath(),e.moveTo(T,F),e.lineTo(T+K,F+B),e.lineTo(T,F+g),e.lineTo(T-K,F+B),e.closePath(),e.stroke())}if(w["L+3"]&&t.wet_puddle){let H=Q.wet_puddle.palette;for(let S=0;S<36;S+=1){let Z=(v(b,S,3,701)*h+i*28)%h,V=(v(b,5,S,702)*m+i*120)%m;s(e,Z,V,1.5,7,H.ripple,.36),s(e,Z-1,V+6,1.5,5,H.ripple,.28)}}return u}function Sa(e,r,a={}){let n=r.length,o=n>0?r[0].length:0;if(o===0||n===0)return;let h=e.canvas.width,m=e.canvas.height;e.clearRect(0,0,h,m),e.fillStyle="#293347",e.fillRect(0,0,h,m);let u=Math.min(h/((o+.8)*Math.sqrt(3)),m/(n*1.5+.8)),b=Math.sqrt(3)*u,i=2*u,w=(h-(o+.5)*b)*.5+b*.5,t=(m-((n-1)*i*.75+i))*.5+u,l=a.sidewalkVariant??"sh_flagstone",f=a.farmlandVariant??"dry_rows",d=Math.max(0,Math.min(1,a.xray??0));for(let c=0;c<n;c+=1)for(let _=0;_<o;_+=1){let k=r[c][_],p=x(k,l,f),g=w+_*b+(c%2===1?b*.5:0),C=t+c*i*.75;e.beginPath();for(let B=0;B<6;B+=1){let W=Math.PI/180*(60*B-30),O=g+u*.99*Math.cos(W),y=C+u*.99*Math.sin(W);B===0?e.moveTo(O,y):e.lineTo(O,y)}if(e.closePath(),d>.2&&(e.fillStyle=P.vaultBg,e.fill()),e.globalAlpha=d>0?Math.max(.24,1-d*.72):1,e.fillStyle=p.base||p.lit||p.mid||p.soil||p.dryBase||"#556650",e.fill(),e.globalAlpha=1,e.strokeStyle="rgba(42, 51, 68, 0.55)",e.lineWidth=1,e.stroke(),d>.2){let B=Math.min(.92,(d-.15)*1.15);c===(a.subwayRow??-1)&&(e.save(),e.globalAlpha=B,e.fillStyle=P.concreteShadow,e.fillRect(g-b*.5,C-u*.42,b,u*.84),e.fillStyle=P.railSteel,e.fillRect(g-b*.5,C-4,b,2),e.fillRect(g-b*.5,C+3,b,2),e.fillStyle=P.tunnelGlow,e.fillRect(g-3,C-1,6,2),e.restore()),_===(a.pipeCol??-1)&&(e.save(),e.globalAlpha=B*.9,e.fillStyle=P.pipeBody,e.fillRect(g-4,C-u*.7,8,u*1.4),e.fillStyle=P.pipeHighlight,e.fillRect(g-2,C-u*.7,3,u*1.4),e.restore())}if(a.markings?.[`${_},${c}`]==="crosswalk"){e.fillStyle=ue.whitePaint;for(let B=-2;B<=1;B+=1)e.fillRect(g-u*.4,C+B*4,u*.8,2)}}}function Za(e,r,a={}){let n=e.canvas.width,o=e.canvas.height,h=a.tick??0,m=a.seed??2026,u={...he,...a.layers??{}},b=N[r],i=x(r,a.sidewalkVariant??"sh_flagstone",a.farmlandVariant??"dry_rows"),w=a.showAboveGroundStack!==!1;e.imageSmoothingEnabled=!1,e.clearRect(0,0,n,o),s(e,0,0,n,o*.34,"#243145"),s(e,0,o*.22,n,o*.12,"#2d3f59");let t=Math.round(o*.34),l=Math.round(o*.62),f=Math.round(o*.72);if(u["L-3"])if(s(e,0,f,n,o-f,P.vaultBg),b.undergroundKind==="subway_box"){let c=Math.round(n*.24),_=Math.round(n*.52);s(e,c,f+6,_,o-f-12,P.concreteTop),s(e,c+6,f+12,_-12,o-f-24,"#2b3442"),s(e,c+24,o-18,22,4,P.railSteel),s(e,c+_-46,o-18,22,4,P.railSteel),s(e,c+_*.5-10,f+14,20,4,P.tunnelGlow,.7+.3*Math.sin(h*2.5))}else if(b.undergroundKind==="utility_pipe"||b.undergroundKind==="irrigation_drain")s(e,n*.35,f+14,28,28,P.pipeBody),s(e,n*.35+4,f+18,20,20,"#2c3d4f"),s(e,n*.62,f+18,22,22,P.clayPipe),s(e,n*.62+4,f+22,14,14,"#3a2e28");else for(let c=0;c<4;c+=1){let _=Math.round(n*(.15+c*.22));s(e,_,f,4,26,P.rootMid),s(e,_-10,f+16,12,3,P.rootLight)}if(u["L-2"])if(b.hasSubActors){s(e,0,l,n,f-l,"#666050");for(let c=8;c<n;c+=22)s(e,c,l+5,10,6,"#4d524e")}else s(e,0,t+12,n,f-(t+12),P.subsoilA);if(u["L-1"]&&b.hasSubActors){for(let k=0;k<6;k+=1){let p=28+k*(n/6.3),g=Math.round(Math.sin(h*2.1+k)*3);s(e,p,l-12,4,14,U.seagrassDark),s(e,p+g*.6,l-22,4,12,U.seagrassMid),s(e,p+g,l-28,3,8,U.seagrassLight)}let c=h*34%(n+40)-20,_=n-((h*24+90)%(n+40)-20);de(e,c,t+26,0,h*6,11,r==="ice_sheet"?"ice_shadow":"koi_orange",1.4,r==="ice_sheet"),de(e,_,t+42,Math.PI,h*5+1.5,9,r==="ice_sheet"?"ice_shadow":"koi_gold",1.3,r==="ice_sheet")}if(u.L0&&(b.isWater?(s(e,0,t,n,l-t,i.base||"#396573",r==="ocean_deep"?.8:.48),r==="ice_sheet"&&s(e,0,t,n,12,"#8db1c7",.86)):(s(e,0,t,n,14,i.base||i.soil||i.mid||i.dryBase||"#556650"),s(e,0,t,n,3,i.highlight||i.lit||i.ridge||"#9ea6b5",.7))),u["L+2"]&&w)for(let c=0;c<8;c+=1){let _=22+c*Math.round((n-44)/7),k=Math.round(Math.sin(h*2.1+c*.9+m)*1.5);r==="farmland_crop"?(s(e,_+k,t-12,5,13,i.cropDark),s(e,_+1+k,t-16,4,5,i.cropLight)):r==="grass_lawn"||r==="meadow_wild"?s(e,_+k,t-8,3,9,i.lit||"#64765e"):r==="wetland_marsh"?(s(e,_+k,t-18,3,19,i.reedDark),s(e,_+k,t-21,4,5,i.reedTip)):r==="rail_bed"&&(s(e,_-6,t-4,14,4,i.sleeper),s(e,_-2,t-9,4,5,i.railSteel))}if(u["L+3"]){if(a.modifiers?.snow_cover&&!b.isWater)for(let c=0;c<n;c+=8){let _=ne(m,c,16,.25);_>.45&&s(e,c,t-Math.round(_*8),8,Math.round(_*8)+2,"#d4e0eb",.92)}if(a.modifiers?.wet_puddle){let c=h*42%(n-20)+10;s(e,c,10,2,14,"#a6c4d9",.65)}}e.font="bold 10px ui-monospace, SFMono-Regular, monospace";let d=[{id:"L+3",y:18},{id:"L+1",y:t-6},{id:"L0",y:t+12},{id:"L-1",y:b.hasSubActors?t+34:t+28},{id:"L-2",y:l+12},{id:"L-3",y:f+18}];for(let c of d)u[c.id]&&(e.fillStyle="rgba(42, 51, 68, 0.8)",e.fillRect(6,c.y-10,30,13),e.fillStyle="#5eead4",e.fillText(c.id,10,c.y))}function va(e,r,a,n,o,h){let m=e.canvas.width,u=e.canvas.height;e.imageSmoothingEnabled=!1;for(let p=0;p<u;p+=8)for(let g=0;g<m;g+=8)e.fillStyle=(g/8+p/8)%2===0?"#293347":"#2b374d",e.fillRect(g,p,8,8);let b=x(r,o,h),i=Math.floor(Math.min(m,u)/14),w=Math.round(m*.5-i*5),t=Math.round(u*.5-i*4),l=Object.values(b),f=l[0]??"#7a8a99",d=l[1]??f,c=l[2]??d,_=l[3]??c,k=ve(n^a.split("").reduce((p,g)=>p*31+g.charCodeAt(0)>>>0,7));if(/tuft|reed|blade|scrub|sprout/.test(a))for(let p=0;p<4;p+=1){let g=4+Math.round(k()*4);s(e,w+(p*2+1)*i,t+(8-g)*i,i,g*i,p%2===0?d:c),s(e,w+(p*2+1)*i,t+(8-g-1)*i,i,i,_)}else/crack|fissure|joint/.test(a)?(s(e,w+i,t+2*i,4*i,i,c),s(e,w+4*i,t+2*i,i,4*i,c),s(e,w+4*i,t+5*i,4*i,i,_)):/rail|bar|stripe|row|crest|sastrugi/.test(a)?(s(e,w,t+2*i,10*i,2*i,d),s(e,w,t+5*i,10*i,2*i,_)):/manhole|lily|bubble|dot|ring|shell/.test(a)?(s(e,w+2*i,t+2*i,6*i,4*i,d),s(e,w+3*i,t+3*i,4*i,2*i,f)):(s(e,w+i,t+2*i,8*i,4*i,f),s(e,w+2*i,t+i,6*i,2*i,d),s(e,w+3*i,t+3*i,5*i,2*i,c))}function Ma(e){let n=Array.from({length:4},()=>Array.from({length:6},()=>e.biomeA));if(e.pattern==="overlay")return n;for(let o=0;o<4;o+=1)for(let h=0;h<6;h+=1)e.pattern==="horizontal_b_top"?n[o][h]=o<2?e.biomeB:e.biomeA:e.pattern==="horizontal_a_top"?n[o][h]=o<2?e.biomeA:e.biomeB:e.pattern==="vertical"?h>=3&&(n[o][h]=e.biomeB):e.pattern==="diagonal"?h+o>=4&&(n[o][h]=e.biomeB):e.pattern==="island"?h>=1&&h<=4&&o>=1&&o<=2&&(n[o][h]=e.biomeB):h>=3&&(n[o][h]=e.biomeB);return n}function ya(){let e=[],r=(a,n)=>{for(let[o,h]of Object.entries(n))typeof h=="string"&&h.startsWith("#")&&e.push({scope:a,key:o,hex:h,luma:Ze(h)})};for(let a of fe)r(`biome:${a.id}`,a.palette);for(let a of Object.values(ce))r(`sidewalk:${a.id}`,a.palette);for(let a of Object.values(re))r(`farmland:${a.id}`,a.palette);for(let a of Object.values(Q))r(`modifier:${a.id}`,a.palette);return r("subterranean",P),r("fish",U),r("marking",ue),e}return Ue(Aa);})();
+</script>
+    <script>
+      (function () {
+        const VW = window.VWSurface;
+        const {
+          SURFACE_BIOMES,
+          SURFACE_BIOME_MAP,
+          SURFACE_LAYERS,
+          DEFAULT_LAYERS,
+          EDGE_CAP_RULES,
+          SIDEWALK_VARIANTS,
+          FARMLAND_VARIANTS,
+          MARKING_KIND_SPECS,
+          GLOBAL_OVERLAY_MODIFIERS,
+          DUAL_GRID_CASES,
+          SEAM_PAIRS,
+          getSandboxPresets,
+          buildSeamDemoGrid,
+          spawnFishActors,
+          stepFishActors,
+          renderBiomeGrid,
+          renderIsometricGrid,
+          renderHexGrid,
+          screenToIsoCell,
+          renderCrossSection,
+          renderAtomicPrimitive,
+          bt601Luma,
+          collectAllPaletteHexes,
+        } = VW;
+
+        const CATEGORIES = [
+          { id: 'water', title: '水域与湿地 (3)' },
+          { id: 'arid_ice_rock', title: '冰雪 / 荒漠 / 岩壁 (6)' },
+          { id: 'rural_veg', title: '土壤 / 农田 / 植被 (5)' },
+          { id: 'urban_hard', title: '城市 / 工业 / 硬质与标线 (8)' },
+        ];
+        const PRESETS = getSandboxPresets();
+
+        const state = {
+          tab: 'atlas',
+          tick: 0,
+          frameCount: 0,
+          atlasBiome: 'sidewalk_pave',
+          buildingShade: false,
+          atlasProj: 'iso',
+          atlasSeed: 202604,
+          atlasContextMode: false,
+          atlasLayers: { ...DEFAULT_LAYERS },
+          seamProj: 'iso',
+          seamNoWarp: false,
+          showAboveGroundStack: true,
+          sidewalkVariant: 'sh_flagstone',
+          farmlandVariant: 'dry_rows',
+          markingKind: 'crosswalk',
+          modifiers: { wet_puddle: false, snow_cover: false, autumn_litter: false },
+          sandboxPresetIdx: 0,
+          sandboxGrid: PRESETS[0].cells.map((r) => r.slice()),
+          sandboxMarkings: { ...PRESETS[0].markings },
+          sandboxBrush: 'farmland_crop',
+          sandboxSeed: PRESETS[0].seed,
+          sandboxXray: 0,
+          sandboxGeom: 'iso',
+          sandboxFoam: true,
+          sandboxNoWarp: false,
+          sandboxHover: null,
+          lastIsoLayout: null,
+          atlasFish: [],
+          seamFishMap: {},
+          sandboxFish: [],
+        };
+
+        function makeAtlasGrid() {
+          const id = state.atlasBiome;
+          if (id === 'marking_overlay') return Array.from({ length: 4 }, () => Array(4).fill('asphalt_road'));
+          if (!state.atlasContextMode) {
+            return Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => id));
+          }
+          const neighborMap = {
+            ocean_deep: 'beach_sand', water_shallow: 'beach_sand', wetland_marsh: 'meadow_wild',
+            ice_sheet: 'snow_drift', snow_drift: 'ice_sheet', beach_sand: 'water_shallow',
+            desert_sand: 'dry_steppe_rock', dry_steppe_rock: 'desert_sand', cliff_rock_face: 'ocean_deep',
+            bare_soil: 'grass_lawn', farmland_crop: 'bare_soil', meadow_wild: 'wetland_marsh',
+            grass_lawn: 'sidewalk_pave', forest_floor: 'grass_lawn', gravel_path: 'grass_lawn',
+            rail_bed: 'grass_lawn', industrial_yard: 'water_shallow', asphalt_road: 'sidewalk_pave',
+            cobble_historic: 'asphalt_road', sidewalk_pave: 'asphalt_road', plaza_plinth: 'water_shallow',
+            marking_overlay: 'asphalt_road',
+          };
+          const nb = neighborMap[id] || 'grass_lawn';
+          return Array.from({ length: 4 }, (_, y) => Array.from({ length: 4 }, (_, x) => (x === 3 || y === 3 ? nb : id)));
+        }
+
+        function refreshAtlasFish() { state.atlasFish = spawnFishActors(makeAtlasGrid(), state.atlasSeed, 6); }
+        function refreshSandboxFish() { state.sandboxFish = spawnFishActors(state.sandboxGrid, state.sandboxSeed, 18); }
+        function initSeamFish() {
+          for (const seam of SEAM_PAIRS) state.seamFishMap[seam.id] = spawnFishActors(buildSeamDemoGrid(seam), 9001 + seam.id.length * 17, 4);
+        }
+
+        const allSwatches = collectAllPaletteHexes();
+        const globalMinL = allSwatches.reduce((m, s) => Math.min(m, s.luma), 999);
+
+        function primaryHex(b) {
+          if (b.id === 'sidewalk_pave') return SIDEWALK_VARIANTS[state.sidewalkVariant].palette.base;
+          if (b.id === 'farmland_crop') return FARMLAND_VARIANTS[state.farmlandVariant].palette.ridge;
+          const p = b.palette;
+          return p.base || p.lit || p.mid || p.dryBase || p.top || p.yellowPaint || '#556650';
+        }
+
+        const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+        function setTab(tab) {
+          state.tab = tab;
+          tabBtns.forEach((b) => {
+            const on = b.dataset.tab === tab;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          document.getElementById('tab-atlas').classList.toggle('active', tab === 'atlas');
+          document.getElementById('tab-seams').classList.toggle('active', tab === 'seams');
+          document.getElementById('tab-sandbox').classList.toggle('active', tab === 'sandbox');
+          renderActiveTab();
+        }
+        tabBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+        const atlasPickerEl = document.getElementById('atlas-biome-picker');
+        function renderBiomePicker() {
+          atlasPickerEl.innerHTML = '';
+          for (const cat of CATEGORIES) {
+            const wrap = document.createElement('div'); wrap.className = 'cat-row';
+            const lbl = document.createElement('div'); lbl.className = 'cat-label'; lbl.textContent = cat.title;
+            wrap.appendChild(lbl);
+            const group = document.createElement('div'); group.className = 'chip-group';
+            for (const b of SURFACE_BIOMES.filter((x) => x.category === cat.id)) {
+              const btn = document.createElement('button');
+              btn.className = 'chip' + (state.atlasBiome === b.id ? ' active' : '');
+              btn.dataset.biome = b.id;
+              btn.innerHTML = '<span class="swatch-dot" style="background:' + primaryHex(b) + '"></span><span>' + b.nameZh + '</span>';
+              btn.addEventListener('click', () => {
+                state.atlasBiome = b.id;
+                refreshAtlasFish();
+                renderBiomePicker();
+                renderAtlasMetaAndParts();
+                renderActiveTab();
+              });
+              group.appendChild(btn);
+            }
+            wrap.appendChild(group);
+            atlasPickerEl.appendChild(wrap);
+          }
+        }
+
+        function syncStackButtons() {
+          const on = state.showAboveGroundStack;
+          const labels = [
+            ['atlas-stack-toggle', on ? '上方堆叠物: 开 (作物/草/芦苇)' : '仅看纯基底土壤 (堆叠物: 关)'],
+            ['seam-stack-toggle', on ? '上方堆叠物: 开' : '仅看纯基底: 关'],
+            ['sandbox-stack-toggle', on ? '上方堆叠物: 开 (剥离看纯基底土)' : '仅看纯基底土壤 (上方堆叠: 关)'],
+          ];
+          for (const [id, text] of labels) {
+            const el = document.getElementById(id);
+            el.classList.toggle('active', on);
+            el.textContent = text;
+          }
+        }
+        ['atlas-stack-toggle', 'seam-stack-toggle', 'sandbox-stack-toggle'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', () => {
+            state.showAboveGroundStack = !state.showAboveGroundStack;
+            syncStackButtons();
+            renderActiveTab();
+          });
+        });
+
+        // Example projected courtyard silhouette in normalised patch coordinates.
+        // Shared by the three isometric views, separate from the 22 ground materials.
+        const cast = (w, h) => [[[0,.26*h],[.34*w,.26*h],[.34*w,.43*h],[.51*w,.43*h],
+          [.51*w,.70*h],[.21*w,.70*h],[.21*w,.58*h],[0,.58*h]]];
+        const atlasCast = cast(4, 4), seamCast = cast(6, 4), sandboxCast = cast(14, 14);
+
+        function renderModifierButtons(containerId) {
+          const el = document.getElementById(containerId);
+          el.innerHTML = '';
+          for (const mod of Object.values(GLOBAL_OVERLAY_MODIFIERS)) {
+            const b = document.createElement('button');
+            b.className = 'btn btn-sm' + (state.modifiers[mod.id] ? ' active' : '');
+            b.dataset.mod = mod.id;
+            b.textContent = mod.nameZh + (state.modifiers[mod.id] ? ' ✓' : '');
+            b.addEventListener('click', () => {
+              state.modifiers[mod.id] = !state.modifiers[mod.id];
+              syncAllControls();
+              renderActiveTab();
+            });
+            el.appendChild(b);
+          }
+          const shade = document.createElement('button');
+          shade.className = 'btn btn-sm' + (state.buildingShade ? ' active' : '');
+          shade.dataset.mod = 'building_shadow';
+          shade.setAttribute('aria-pressed', String(state.buildingShade));
+          shade.textContent = '建筑投影样例 · 等距' + (state.buildingShade ? ' ✓' : '');
+          shade.title = '按示例建筑投影轮廓降一阶，最低亮度 46。仅用于等距地表预览。';
+          shade.onclick = () => { state.buildingShade = !state.buildingShade; syncAllControls(); renderActiveTab(); };
+          el.appendChild(shade);
+        }
+
+        function renderVariantGroup(containerId, label, dict, getVal, setVal) {
+          const el = document.getElementById(containerId);
+          el.innerHTML = '';
+          const tag = document.createElement('span'); tag.className = 'sub-label'; tag.textContent = label;
+          el.appendChild(tag);
+          for (const v of Object.values(dict)) {
+            const b = document.createElement('button');
+            b.className = 'btn btn-sm' + (getVal() === v.id ? ' active' : '');
+            b.textContent = v.nameZh;
+            b.addEventListener('click', () => { setVal(v.id); syncAllControls(); renderBiomePicker(); renderAtlasMetaAndParts(); renderActiveTab(); });
+            el.appendChild(b);
+          }
+        }
+
+        function syncAllControls() {
+          syncStackButtons();
+          renderModifierButtons('atlas-modifier-row');
+          renderModifierButtons('seam-modifiers');
+          renderModifierButtons('sandbox-modifiers');
+          renderVariantGroup('seam-sidewalk-variants', '人行道:', SIDEWALK_VARIANTS, () => state.sidewalkVariant, (v) => { state.sidewalkVariant = v; });
+          renderVariantGroup('sandbox-sidewalk-variants', '人行道:', SIDEWALK_VARIANTS, () => state.sidewalkVariant, (v) => { state.sidewalkVariant = v; });
+          renderVariantGroup('seam-farmland-variants', '农田:', FARMLAND_VARIANTS, () => state.farmlandVariant, (v) => { state.farmlandVariant = v; });
+          renderVariantGroup('sandbox-farmland-variants', '农田:', FARMLAND_VARIANTS, () => state.farmlandVariant, (v) => { state.farmlandVariant = v; });
+          renderVariantGroup('sandbox-marking-kinds', '标线:', MARKING_KIND_SPECS, () => state.markingKind, (v) => { state.markingKind = v; });
+          renderAtlasVariantRow();
+        }
+
+        function renderAtlasVariantRow() {
+          const el = document.getElementById('atlas-variant-row');
+          el.innerHTML = '';
+          const b = SURFACE_BIOME_MAP[state.atlasBiome];
+          const rule = EDGE_CAP_RULES[b.seamRule];
+          const rb = document.createElement('span');
+          rb.className = 'badge'; rb.style.borderColor = rule.badgeColor; rb.style.color = rule.badgeColor;
+          rb.textContent = '缝规: ' + rule.nameZh;
+          el.appendChild(rb);
+          const pb = document.createElement('span'); pb.className = 'badge'; pb.textContent = '优先级 #' + b.priority + ' · 抬高 ' + b.elevationPx + 'px';
+          el.appendChild(pb);
+          if (b.id === 'sidewalk_pave') {
+            for (const v of Object.values(SIDEWALK_VARIANTS)) {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-sm' + (state.sidewalkVariant === v.id ? ' active' : '');
+              btn.textContent = v.nameZh;
+              btn.addEventListener('click', () => { state.sidewalkVariant = v.id; syncAllControls(); renderAtlasMetaAndParts(); renderActiveTab(); });
+              el.appendChild(btn);
+            }
+          } else if (b.id === 'farmland_crop') {
+            for (const v of Object.values(FARMLAND_VARIANTS)) {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-sm' + (state.farmlandVariant === v.id ? ' active' : '');
+              btn.textContent = v.nameZh;
+              btn.addEventListener('click', () => { state.farmlandVariant = v.id; syncAllControls(); renderAtlasMetaAndParts(); renderActiveTab(); });
+              el.appendChild(btn);
+            }
+          } else if (b.id === 'marking_overlay') {
+            for (const m of Object.values(MARKING_KIND_SPECS)) {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-sm' + (state.markingKind === m.id ? ' active' : '');
+              btn.textContent = m.nameZh;
+              btn.addEventListener('click', () => { state.markingKind = m.id; syncAllControls(); renderAtlasMetaAndParts(); renderActiveTab(); });
+              el.appendChild(btn);
+            }
+          }
+        }
+
+        function renderLayerToggles() {
+          const el = document.getElementById('atlas-layer-toggles');
+          el.innerHTML = '';
+          for (const layer of SURFACE_LAYERS) {
+            const on = Boolean(state.atlasLayers[layer.id]);
+            const btn = document.createElement('button');
+            btn.className = 'layer-toggle' + (on ? ' on' : '');
+            btn.innerHTML = '<span class="layer-code">' + layer.id + '</span><span>' + layer.nameZh + '</span>';
+            btn.addEventListener('click', () => { state.atlasLayers[layer.id] = !state.atlasLayers[layer.id]; renderLayerToggles(); });
+            el.appendChild(btn);
+          }
+        }
+
+        function renderAtlasMetaAndParts() {
+          const b = SURFACE_BIOME_MAP[state.atlasBiome];
+          document.getElementById('atlas-active-title').textContent = b.nameZh + ' · ' + b.id;
+          document.getElementById('atlas-biome-notes').textContent = b.notesZh;
+          document.getElementById('atlas-base-desc').textContent = b.baseSubstrateNameZh;
+          document.getElementById('atlas-stack-desc').textContent = b.aboveGroundStack ? b.aboveGroundStack.nameZh : '无垂直堆叠（纯平面/水体）';
+          document.getElementById('cross-underground-tag').textContent = 'L-3: ' + b.undergroundKind;
+          document.getElementById('atlas-patch-meta').textContent = '4×4 连通块 · ' + (state.atlasProj === 'iso' ? '2:1 等距斜视' : '1:1 正交调试');
+          renderAtlasVariantRow();
+
+          const primGrid = document.getElementById('atlas-prim-grid');
+          primGrid.innerHTML = '';
+          for (const prim of b.atomicPrimitives) {
+            const card = document.createElement('div'); card.className = 'prim-card';
+            const cv = document.createElement('canvas'); cv.width = 48; cv.height = 48;
+            renderAtomicPrimitive(cv.getContext('2d'), b.id, prim.id, state.atlasSeed, state.sidewalkVariant, state.farmlandVariant);
+            const info = document.createElement('div');
+            info.innerHTML = '<div class="prim-name">' + prim.nameZh + '</div><div class="prim-meta">' + prim.id + ' · ' + prim.sizePx + 'px</div><div class="prim-desc">' + prim.descZh + '</div>';
+            card.appendChild(cv); card.appendChild(info); primGrid.appendChild(card);
+          }
+          const pal = b.id === 'sidewalk_pave' ? SIDEWALK_VARIANTS[state.sidewalkVariant].palette : b.id === 'farmland_crop' ? FARMLAND_VARIANTS[state.farmlandVariant].palette : b.palette;
+          const swGrid = document.getElementById('atlas-swatch-grid'); swGrid.innerHTML = '';
+          let minL = 999;
+          for (const [k, hex] of Object.entries(pal)) {
+            const L = bt601Luma(hex); minL = Math.min(minL, L);
+            const item = document.createElement('div'); item.className = 'swatch-item';
+            item.innerHTML = '<div class="swatch-box" style="background:' + hex + '"></div><div class="swatch-text"><div class="swatch-key">' + k + '</div><div class="swatch-hex">' + hex + '</div><div class="swatch-luma">L=' + L.toFixed(1) + ' ✓</div></div>';
+            swGrid.appendChild(item);
+          }
+          document.getElementById('atlas-luma-summary').textContent = '当前最小 L=' + minL.toFixed(1) + ' · 全局最小 L=' + globalMinL.toFixed(1) + ' (≥46)';
+        }
+
+        const dgStrip = document.getElementById('dualgrid-strip');
+        for (const c of DUAL_GRID_CASES) {
+          const el = document.createElement('div'); el.className = 'dg-cell';
+          el.innerHTML = '<div class="dg-glyph">' + (c.tl ? '■' : '□') + (c.tr ? '■' : '□') + '<br>' + (c.bl ? '■' : '□') + (c.br ? '■' : '□') + '</div><div>#' + c.mask + ' ' + c.edgeKind.replace('_corner', '') + '</div>';
+          dgStrip.appendChild(el);
+        }
+
+        document.getElementById('atlas-proj-iso').addEventListener('click', (e) => { state.atlasProj = 'iso'; e.currentTarget.classList.add('active'); document.getElementById('atlas-proj-ortho').classList.remove('active'); renderAtlasMetaAndParts(); renderActiveTab(); });
+        document.getElementById('atlas-proj-ortho').addEventListener('click', (e) => { state.atlasProj = 'ortho'; e.currentTarget.classList.add('active'); document.getElementById('atlas-proj-iso').classList.remove('active'); renderAtlasMetaAndParts(); renderActiveTab(); });
+        document.getElementById('atlas-seed-btn').addEventListener('click', () => { state.atlasSeed = ((Math.imul(state.atlasSeed, 1664525) + 1013904223) >>> 0) % 900000 + 100000; refreshAtlasFish(); renderAtlasMetaAndParts(); renderActiveTab(); });
+        document.getElementById('atlas-context-toggle').addEventListener('click', (e) => { state.atlasContextMode = !state.atlasContextMode; e.currentTarget.textContent = '邻接缝预览: ' + (state.atlasContextMode ? '开' : '关'); refreshAtlasFish(); });
+        document.getElementById('layers-all-btn').addEventListener('click', () => { state.atlasLayers = { ...DEFAULT_LAYERS }; renderLayerToggles(); });
+        document.getElementById('layers-under-btn').addEventListener('click', () => { state.atlasLayers = { 'L-3': true, 'L-2': true, 'L-1': true, L0: false, 'L+1': false, 'L+2': false, 'L+3': false }; renderLayerToggles(); });
+        document.getElementById('layers-surface-btn').addEventListener('click', () => { state.atlasLayers = { 'L-3': false, 'L-2': false, 'L-1': false, L0: true, 'L+1': true, 'L+2': true, 'L+3': true }; renderLayerToggles(); });
+
+        // Tab 2 Seam Gallery
+        const seamCanvases = [];
+        const seamGridEl = document.getElementById('seam-grid');
+        for (const seam of SEAM_PAIRS) {
+          const card = document.createElement('div'); card.className = 'seam-card';
+          const rule = EDGE_CAP_RULES[seam.rule];
+          const head = document.createElement('div'); head.className = 'seam-head';
+          head.innerHTML = '<div class="seam-title">' + seam.titleZh + '</div><span class="badge" style="color:' + rule.badgeColor + ';border-color:' + rule.badgeColor + '">' + rule.nameZh + '</span>';
+          const cv = document.createElement('canvas'); cv.width = 280; cv.height = 184;
+          const note = document.createElement('div'); note.className = 'seam-note'; note.textContent = seam.noteZh;
+          card.appendChild(head); card.appendChild(cv); card.appendChild(note); seamGridEl.appendChild(card);
+          seamCanvases.push({ seam, cv, ctx: cv.getContext('2d'), grid: buildSeamDemoGrid(seam) });
+        }
+        document.getElementById('seam-proj-iso').addEventListener('click', (e) => { state.seamProj = 'iso'; e.currentTarget.classList.add('active'); document.getElementById('seam-proj-ortho').classList.remove('active'); renderActiveTab(); });
+        document.getElementById('seam-proj-ortho').addEventListener('click', (e) => { state.seamProj = 'ortho'; e.currentTarget.classList.add('active'); document.getElementById('seam-proj-iso').classList.remove('active'); renderActiveTab(); });
+        document.getElementById('seam-mode-dg').addEventListener('click', (e) => { state.seamNoWarp = false; e.currentTarget.classList.add('active'); document.getElementById('seam-mode-raw').classList.remove('active'); });
+        document.getElementById('seam-mode-raw').addEventListener('click', (e) => { state.seamNoWarp = true; e.currentTarget.classList.add('active'); document.getElementById('seam-mode-dg').classList.remove('active'); });
+
+        // Tab 3 Sandbox
+        const presetBar = document.getElementById('sandbox-preset-bar');
+        function loadPreset(idx) {
+          const p = PRESETS[idx];
+          state.sandboxPresetIdx = idx;
+          state.sandboxGrid = p.cells.map((r) => r.slice());
+          state.sandboxMarkings = { ...p.markings };
+          state.sidewalkVariant = p.sidewalkVariant;
+          state.farmlandVariant = p.farmlandVariant;
+          state.sandboxSeed = p.seed;
+          state.modifiers = { wet_puddle: false, snow_cover: false, autumn_litter: false };
+          for (const m of p.defaultModifiers) state.modifiers[m] = true;
+          document.getElementById('sandbox-preset-desc').textContent = p.subtitleZh;
+          refreshSandboxFish();
+          renderPresetButtons();
+          syncAllControls();
+        }
+        function renderPresetButtons() {
+          presetBar.innerHTML = '';
+          PRESETS.forEach((p, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'chip' + (state.sandboxPresetIdx === idx ? ' active' : '');
+            btn.dataset.preset = p.id;
+            btn.textContent = p.nameZh;
+            btn.addEventListener('click', () => loadPreset(idx));
+            presetBar.appendChild(btn);
+          });
+        }
+
+        const brushGrid = document.getElementById('sandbox-brush-grid');
+        function renderBrushGrid() {
+          brushGrid.innerHTML = '';
+          for (const b of SURFACE_BIOMES) {
+            const btn = document.createElement('button');
+            btn.className = 'brush-btn' + (state.sandboxBrush === b.id ? ' active' : '');
+            btn.dataset.brush = b.id;
+            btn.innerHTML = '<span class="swatch-dot" style="background:' + primaryHex(b) + '"></span><span class="lbl">' + b.nameZh + '</span>';
+            btn.addEventListener('click', () => { state.sandboxBrush = b.id; renderBrushGrid(); });
+            brushGrid.appendChild(btn);
+          }
+        }
+
+        const xraySlider = document.getElementById('xray-slider');
+        xraySlider.addEventListener('input', () => {
+          state.sandboxXray = Number(xraySlider.value) / 100;
+          document.getElementById('xray-val').textContent = xraySlider.value + '%';
+        });
+
+        function setGeom(mode) {
+          state.sandboxGeom = mode;
+          document.getElementById('geom-iso-btn').classList.toggle('active', mode === 'iso');
+          document.getElementById('geom-ortho-btn').classList.toggle('active', mode === 'ortho');
+          document.getElementById('geom-hex-btn').classList.toggle('active', mode === 'hex');
+          document.getElementById('geom-callout').innerHTML =
+            mode === 'iso'
+              ? '<strong>2:1 等距视角：</strong>严格 <code>Y/X=0.50</code>，带路缘/石驳岸垂直落差、地下切片剖面、暖琥珀雨夜反光与多层堆叠作物/芦苇/双轨。'
+              : mode === 'ortho'
+                ? '<strong>1:1 正交调试俯视：</strong>清晰检查 Dual-Grid 边界、连续世界空间 FBM 积雪/雨洼/落叶带与纯基底土壤。'
+                : '<strong>Hex 六边形对比：</strong>直线街道、路缘与斑马线出现锯齿折断，验证为何 Voidwalker 选择 2:1 等距 Hybrid Dual-Grid！';
+          renderActiveTab();
+        }
+        document.getElementById('geom-iso-btn').addEventListener('click', () => setGeom('iso'));
+        document.getElementById('geom-ortho-btn').addEventListener('click', () => setGeom('ortho'));
+        document.getElementById('geom-hex-btn').addEventListener('click', () => setGeom('hex'));
+
+        document.getElementById('sandbox-foam-btn').addEventListener('click', (e) => { state.sandboxFoam = !state.sandboxFoam; e.currentTarget.classList.toggle('active', state.sandboxFoam); e.currentTarget.textContent = '浪花/波纹: ' + (state.sandboxFoam ? '开' : '关'); });
+        document.getElementById('sandbox-warp-btn').addEventListener('click', (e) => { state.sandboxNoWarp = !state.sandboxNoWarp; e.currentTarget.classList.toggle('active', !state.sandboxNoWarp); e.currentTarget.textContent = '落差与封边: ' + (state.sandboxNoWarp ? '关' : '开'); });
+        document.getElementById('sandbox-seed-btn').addEventListener('click', () => { state.sandboxSeed = ((Math.imul(state.sandboxSeed, 1664525) + 1013904223) >>> 0) % 900000 + 100000; refreshSandboxFish(); });
+        document.getElementById('sandbox-reset-btn').addEventListener('click', () => loadPreset(state.sandboxPresetIdx));
+
+        const sandboxCv = document.getElementById('sandbox-canvas');
+        const sandboxCtx = sandboxCv.getContext('2d');
+        let painting = false;
+
+        function eventToCell(ev) {
+          const rect = sandboxCv.getBoundingClientRect();
+          const px = ((ev.clientX - rect.left) / rect.width) * sandboxCv.width;
+          const py = ((ev.clientY - rect.top) / rect.height) * sandboxCv.height;
+          if (state.sandboxGeom === 'iso' && state.lastIsoLayout) {
+            return screenToIsoCell(px, py, state.lastIsoLayout, 14, 14);
+          }
+          if (state.sandboxGeom === 'hex') {
+            const w = 14, h = 14, cw = sandboxCv.width, ch = sandboxCv.height;
+            const hexR = Math.min(cw / ((w + 0.8) * Math.sqrt(3)), ch / ((h * 1.5 + 0.8)));
+            const hexW = Math.sqrt(3) * hexR, hexH = 2 * hexR;
+            const ox = (cw - (w + 0.5) * hexW) * 0.5 + hexW * 0.5;
+            const oy = (ch - ((h - 1) * hexH * 0.75 + hexH)) * 0.5 + hexR;
+            const gy = Math.max(0, Math.min(h - 1, Math.round((py - oy) / (hexH * 0.75))));
+            const gx = Math.max(0, Math.min(w - 1, Math.round((px - ox - (gy % 2 === 1 ? hexW * 0.5 : 0)) / hexW)));
+            return { x: gx, y: gy };
+          }
+          const gx = Math.floor((px / sandboxCv.width) * 14);
+          const gy = Math.floor((py / sandboxCv.height) * 14);
+          return gx < 0 || gy < 0 || gx >= 14 || gy >= 14 ? null : { x: gx, y: gy };
+        }
+        function applyBrush(cell) {
+          if (!cell) return;
+          const key = cell.x + ',' + cell.y;
+          if (state.sandboxBrush === 'marking_overlay') state.sandboxMarkings[key] = state.markingKind;
+          else { state.sandboxGrid[cell.y][cell.x] = state.sandboxBrush; if (SURFACE_BIOME_MAP[state.sandboxBrush].isWater) delete state.sandboxMarkings[key]; }
+          document.getElementById('sandbox-hover').textContent = '(' + cell.x + ',' + cell.y + ') → ' + SURFACE_BIOME_MAP[state.sandboxGrid[cell.y][cell.x]].nameZh;
+          if (state.sandboxFish.length === 0 && SURFACE_BIOME_MAP[state.sandboxBrush].hasSubActors) refreshSandboxFish();
+        }
+        sandboxCv.addEventListener('pointerdown', (e) => { painting = true; sandboxCv.setPointerCapture?.(e.pointerId); const c = eventToCell(e); state.sandboxHover = c; applyBrush(c); });
+        sandboxCv.addEventListener('pointermove', (e) => { const c = eventToCell(e); state.sandboxHover = c; if (painting) applyBrush(c); });
+        window.addEventListener('pointerup', () => { painting = false; });
+        sandboxCv.addEventListener('pointerleave', () => { state.sandboxHover = null; });
+
+        const atlasPatchCv = document.getElementById('atlas-patch-canvas');
+        const atlasPatchCtx = atlasPatchCv.getContext('2d');
+        const atlasCrossCv = document.getElementById('atlas-cross-canvas');
+        const atlasCrossCtx = atlasCrossCv.getContext('2d');
+
+        function renderActiveTab() {
+          if (state.tab === 'atlas') {
+            const g = makeAtlasGrid();
+            const opts = {
+              seed: state.atlasSeed, tick: state.tick, layers: state.atlasLayers, modifiers: state.modifiers,
+              sidewalkVariant: state.sidewalkVariant, farmlandVariant: state.farmlandVariant,
+              markings: state.atlasBiome === 'marking_overlay' ? Object.fromEntries(Array.from({ length: 16 }, (_, i) => [(i % 4) + ',' + Math.floor(i / 4), state.markingKind])) : undefined,
+              fishActors: state.atlasFish, showAboveGroundStack: state.showAboveGroundStack,
+            };
+            if (state.atlasProj === 'iso') {
+              renderIsometricGrid(atlasPatchCtx, g, { ...opts, buildingShadows: state.buildingShade ? atlasCast : undefined });
+            } else {
+              atlasPatchCtx.clearRect(0, 0, atlasPatchCv.width, atlasPatchCv.height);
+              atlasPatchCtx.fillStyle = '#293347'; atlasPatchCtx.fillRect(0, 0, atlasPatchCv.width, atlasPatchCv.height);
+              atlasPatchCtx.save(); atlasPatchCtx.translate(54, 8);
+              renderBiomeGrid(atlasPatchCtx, g, { ...opts, cellPx: 58 });
+              atlasPatchCtx.restore();
+            }
+            renderCrossSection(atlasCrossCtx, state.atlasBiome, {
+              tick: state.tick, seed: state.atlasSeed, layers: state.atlasLayers,
+              sidewalkVariant: state.sidewalkVariant, farmlandVariant: state.farmlandVariant,
+              modifiers: state.modifiers, showAboveGroundStack: state.showAboveGroundStack,
+            });
+          } else if (state.tab === 'seams') {
+            for (const item of seamCanvases) {
+              const opts = {
+                seed: 202604 + item.seam.id.length * 31, tick: state.tick, modifiers: state.modifiers,
+                sidewalkVariant: state.sidewalkVariant, farmlandVariant: state.farmlandVariant,
+                markings: item.seam.pattern === 'overlay' ? { '1,1': 'crosswalk', '2,1': 'crosswalk', '3,1': 'crosswalk', '4,1': 'crosswalk', '1,2': 'tactile_strip', '2,2': 'tactile_strip', '3,2': 'port_hazard', '4,2': 'parking_bay' } : undefined,
+                noWarp: state.seamNoWarp, fishActors: state.seamFishMap[item.seam.id],
+                showAboveGroundStack: state.showAboveGroundStack,
+              };
+              if (state.seamProj === 'iso') {
+                renderIsometricGrid(item.ctx, item.grid, { ...opts, buildingShadows: state.buildingShade ? seamCast : undefined });
+              } else {
+                item.ctx.clearRect(0, 0, item.cv.width, item.cv.height);
+                item.ctx.fillStyle = '#293347'; item.ctx.fillRect(0, 0, item.cv.width, item.cv.height);
+                item.ctx.save(); item.ctx.translate(4, 2);
+                renderBiomeGrid(item.ctx, item.grid, { ...opts, cellPx: 45 });
+                item.ctx.restore();
+              }
+            }
+          } else {
+            const p = PRESETS[state.sandboxPresetIdx];
+            const opts = {
+              seed: state.sandboxSeed, tick: state.tick, modifiers: state.modifiers,
+              sidewalkVariant: state.sidewalkVariant, farmlandVariant: state.farmlandVariant,
+              markings: state.sandboxMarkings, noWarp: state.sandboxNoWarp, xray: state.sandboxXray,
+              waveFoam: state.sandboxFoam, showAboveGroundStack: state.showAboveGroundStack,
+              fishActors: state.sandboxFish, subwayRow: p.subwayRow, pipeCol: p.pipeCol,
+              hoverCell: state.sandboxHover,
+            };
+            if (state.sandboxGeom === 'iso') {
+              state.lastIsoLayout = renderIsometricGrid(sandboxCtx, state.sandboxGrid, { ...opts, buildingShadows: state.buildingShade ? sandboxCast : undefined });
+            } else if (state.sandboxGeom === 'hex') {
+              renderHexGrid(sandboxCtx, state.sandboxGrid, opts);
+            } else {
+              sandboxCtx.clearRect(0, 0, sandboxCv.width, sandboxCv.height);
+              sandboxCtx.fillStyle = '#293347'; sandboxCtx.fillRect(0, 0, sandboxCv.width, sandboxCv.height);
+              sandboxCtx.save(); sandboxCtx.translate(82, 2);
+              renderBiomeGrid(sandboxCtx, state.sandboxGrid, { ...opts, cellPx: 28 });
+              sandboxCtx.restore();
+            }
+            document.getElementById('sandbox-stats').textContent =
+              '14×14 · 游鱼 ' + state.sandboxFish.length + ' · ' +
+              (state.sandboxGeom === 'iso' ? '2:1 等距' : state.sandboxGeom === 'hex' ? 'Hex 六边形' : '1:1 正交');
+          }
+        }
+
+        initSeamFish();
+        refreshAtlasFish();
+        loadPreset(0);
+        renderBiomePicker();
+        renderLayerToggles();
+        renderAtlasMetaAndParts();
+        renderBrushGrid();
+
+        window.__VW_TILE_LAB__ = {
+          getState: () => ({
+            tab: state.tab, tick: state.tick, frameCount: state.frameCount,
+            version: "2.1", buildingShade: state.buildingShade,
+            biomeCount: SURFACE_BIOMES.length, seamCount: SEAM_PAIRS.length,
+            presetCount: PRESETS.length, presetId: PRESETS[state.sandboxPresetIdx].id,
+            atlasBiome: state.atlasBiome, atlasProj: state.atlasProj, seamProj: state.seamProj,
+            geom: state.sandboxGeom, xray: state.sandboxXray, showStack: state.showAboveGroundStack,
+            modifiers: { ...state.modifiers }, fishCount: state.sandboxFish.length, minLuma: globalMinL,
+            getCell: (x, y) => state.sandboxGrid[y]?.[x],
+          }),
+        };
+
+        const query = new URLSearchParams(location.search);
+        if (Object.prototype.hasOwnProperty.call(SURFACE_BIOME_MAP, query.get('biome'))) {
+          state.atlasBiome = query.get('biome');
+          refreshAtlasFish(); renderBiomePicker(); renderAtlasMetaAndParts();
+        }
+        if (query.has('wet')) state.modifiers.wet_puddle = query.get('wet') === '1';
+        if (query.has('snow')) state.modifiers.snow_cover = query.get('snow') === '1';
+        state.buildingShade = query.get('shadow') === '1';
+        syncAllControls();
+        if (['atlas', 'seams', 'sandbox'].includes(query.get('tab'))) setTab(query.get('tab'));
+        let lastTs = 0;
+        function loop(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.08, (ts - lastTs) / 1000);
+          if (dt >= 0.03) {
+            lastTs = ts;
+            state.tick += dt;
+            state.frameCount += 1;
+            stepFishActors(state.atlasFish, makeAtlasGrid(), dt);
+            for (const item of seamCanvases) stepFishActors(state.seamFishMap[item.seam.id], item.grid, dt);
+            stepFishActors(state.sandboxFish, state.sandboxGrid, dt);
+            renderActiveTab();
+          }
+          requestAnimationFrame(loop);
+        }
+        renderActiveTab();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

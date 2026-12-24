@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0d12" />
     <title>Voidwalker · Quiet Luxury Lookbook 角色设定画廊</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101521'/%3E%3Cpath d='M8 10h16l-8 14z' fill='%235eead4'/%3E%3C/svg%3E" />
     <style>
       :root {
         --bg: #0b0d12;
@@ -250,30 +251,1273 @@
           max-height: 88vh;
         }
       }
+    
+      .pick-bar {
+        position: sticky;
+        bottom: 12px;
+        z-index: 30;
+        margin: 18px auto 0;
+        max-width: 1080px;
+        background: rgba(19, 23, 34, 0.96);
+        border: 1px solid rgba(231, 194, 125, 0.45);
+        border-radius: 14px;
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      .pick-bar small { color: var(--muted); font-size: 12px; }
+      .pick-btn {
+        background: var(--gold);
+        color: #111319;
+        border: none;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .pick-btn.secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .pick-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .pick-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 12px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .pick-chip input { accent-color: #e7c27d; margin: 0; }
+      .pick-chip.selected {
+        background: rgba(231, 194, 125, 0.16);
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .datum-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .datum-mini img { width: 100%; border-radius: 8px; display: block; cursor: zoom-in; }
+      .card img.zoomable { width: 100%; height: auto; display: block; cursor: zoom-in; }
+      .datum-mini figcaption { font-size: 11px; color: var(--muted); margin-top: 6px; }
+      .sheet-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+      .sheet-table th, .sheet-table td {
+        border-bottom: 1px solid var(--border);
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .sheet-table th { color: var(--gold); font-weight: 600; }
+
+    
+      @media (max-width: 680px) {
+        header { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; }
+        .brand { font-size: 12px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .brand small { display: none; }
+        .play-btn { padding: 6px 10px; font-size: 11px; flex-shrink: 0; }
+      }
+      html, body { max-width: 100%; overflow-x: hidden; }
+      .pl12-hero {
+        background: linear-gradient(135deg, #162436 0%, #141c2c 60%, #1d273c 100%);
+        border: 1px solid rgba(94, 234, 212, 0.5);
+        border-radius: 14px;
+        padding: 15px 16px;
+        margin-bottom: 16px;
+      }
+      .pl12-hero p { margin: 6px 0 0; font-size: 13px; color: #c7d4e6; }
+      .pl12-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: #1a2436;
+        border: 1px solid #31415c;
+      }
+      .pl12-toolbar-meta { min-width: 0; flex: 1 1 200px; font-size: 12.5px; color: #eef3fb; }
+      .pl12-toolbar-meta small { display: block; color: #9aa9c2; font-size: 11.5px; margin-top: 2px; word-break: break-word; }
+      .pl12-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .pl12-btn {
+        appearance: none;
+        cursor: pointer;
+        border: 1px solid #5eead4;
+        background: #5eead4;
+        color: #101923;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .pl12-btn.ghost {
+        background: #233046;
+        border-color: #3f5273;
+        color: #dbe5f3;
+      }
+      .pl12-card {
+        background: #141c2b;
+        border: 1px solid rgba(94, 234, 212, 0.34);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .pl12-card .card-head {
+        padding: 13px 15px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .pl12-card .card-head h3 { margin: 0; font-size: 15px; color: #eef3fb; }
+      .pl12-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: #5eead4;
+        background: rgba(94, 234, 212, 0.12);
+        border: 1px solid rgba(94, 234, 212, 0.42);
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .pl12-img-box { background: #263144; cursor: zoom-in; }
+      .pl12-img-box img { display: block; width: 100%; height: auto; }
+      .pl12-chips {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 12px 14px 14px;
+      }
+      @media (min-width: 680px) {
+        .pl12-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .pl-chip {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: #1c2638;
+        border: 1px solid #33435e;
+        color: #eef3fb;
+        font-size: 12px;
+        line-height: 1.4;
+        cursor: pointer;
+        user-select: none;
+      }
+      .pl-chip input { accent-color: #5eead4; margin-top: 2px; flex-shrink: 0; }
+      .pl-chip.selected {
+        background: rgba(94, 234, 212, 0.14);
+        border-color: #5eead4;
+        color: #e4fffb;
+      }
+      .pl12-sec-title::before { background: #5eead4; }
+      .nc12-gate { border-left: 2px solid #cda868; padding: 2px 12px; margin: 12px 0; }
+      .nc12-gate strong { color: #f6d597; }
+      .nc12-gate small { display:block; color:#b8c6d8; margin: 4px 0; }
+      .nc-chip .nc-seed { font-size: 11px; color:#85e8ce; letter-spacing: .04em; }
+      .nc12-sec-title::before { background: #f6c978; }
+      .nc12-hero {
+        background: linear-gradient(135deg, #1a2335 0%, #151b29 55%, #232033 100%);
+        border: 1px solid rgba(246, 201, 120, 0.55);
+        border-radius: 14px;
+        padding: 15px 16px;
+        margin-bottom: 16px;
+      }
+      .nc12-hero p { margin: 6px 0 0; font-size: 13px; color: #d6e0ef; }
+      .nc12-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: #1b2436;
+        border: 1px solid #354460;
+      }
+      .nc12-toolbar-meta { min-width: 0; flex: 1 1 200px; font-size: 12.5px; color: #eef3fb; }
+      .nc12-toolbar-meta small { display: block; color: #a4b3ca; font-size: 11.5px; margin-top: 2px; word-break: break-word; }
+      .nc12-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .nc12-btn {
+        appearance: none;
+        cursor: pointer;
+        border: 1px solid #f6c978;
+        background: #f6c978;
+        color: #161820;
+        border-radius: 999px;
+        padding: 6px 13px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .nc12-btn.ghost {
+        background: #232f44;
+        border-color: #425474;
+        color: #dce6f5;
+      }
+      .nc12-card {
+        background: #151c2a;
+        border: 1px solid rgba(246, 201, 120, 0.36);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .nc12-card .card-head {
+        padding: 13px 15px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .nc12-card .card-head h3 { margin: 0; font-size: 15px; color: #eef3fb; }
+      .nc12-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: #f6c978;
+        background: rgba(246, 201, 120, 0.12);
+        border: 1px solid rgba(246, 201, 120, 0.42);
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .nc12-img-box { background: #263144; cursor: zoom-in; position: relative; }
+      .nc12-img-box img { display: block; width: 100%; height: auto; }
+      .nc12-chips {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px 14px 14px;
+      }
+      @media (min-width: 720px) {
+        .nc12-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .nc-chip {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 10px 11px;
+        border-radius: 11px;
+        background: #1c2638;
+        border: 1px solid #354663;
+        color: #eef3fb;
+        font-size: 12px;
+        line-height: 1.44;
+        cursor: pointer;
+        user-select: none;
+      }
+      .nc-chip-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 800;
+        font-size: 12.5px;
+        color: #eef3fb;
+      }
+      .nc-chip-head input { accent-color: #f6c978; margin: 0; flex-shrink: 0; }
+      .nc-chip-tag {
+        margin-left: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        font-weight: 700;
+        color: #7dd3fc;
+        background: rgba(125, 211, 252, 0.12);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        padding: 1px 6px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .nc-chip-desc { font-size: 11.5px; color: #c4d1e5; }
+      .nc-chip-power { font-size: 11px; color: #f6c978; font-weight: 600; }
+      .nc-chip.selected {
+        background: rgba(246, 201, 120, 0.14);
+        border-color: #f6c978;
+      }
+      .rej-fold {
+        margin: 18px 0;
+        border: 1px solid rgba(251, 113, 133, 0.45);
+        border-radius: 14px;
+        background: rgba(58, 24, 34, 0.28);
+        padding: 12px 14px;
+      }
+      .rej-fold summary {
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 800;
+        color: #fda4af;
+      }
+      .rej-fold summary::-webkit-details-marker { display: none; }
+      .rej-fold summary .rej-arrow { font-size: 11px; color: #fb7185; flex-shrink: 0; }
+      .rej-fold[open] summary .rej-arrow { transform: rotate(90deg); }
+      .rej-fold .rej-inner { margin-top: 12px; }
     </style>
   </head>
   <body>
     <header>
       <div class="brand">
-        VOIDWALKER · LOOKBOOK 精细设定画廊 V8
-        <small>全员统一 57.0% 黄金腿长 + 朴实生活原物版 · 珍奶吹吸管 / 7层枫木滑板 / 600mm 大白炮 / Rimowa 铝箱</small>
+        VOIDWALKER · 角色概念画廊 · N-01～N-12 高定都市异能新提案
+        <small>12 位潮流高定新角色待挑选（零武器感）· 旧 L-01～L-12 与 S-01～S-30 已折叠退回顾档</small>
       </div>
-      <a class="play-btn" href="/">进入实机试玩 →</a>
+      <a class="play-btn" href="/">返回选人厅试玩 →</a>
     </header>
 
     <main>
-      <section class="intro">
-        <h1>V8 终稿定型：全员统一 57.0% 黄金腿长（精确 -10% 实校）+ 100% 朴实生活原物</h1>
-        <p>由 V7 标杆实测 61.2% 精确回调 <strong>-10%</strong>，全队 4 位角色现已锁死同一套 <strong>57.0% 黄金腿身比骨骼基准线</strong>（头顶蓝线 / 57.0% 裆线红线 / 鞋底绿线像素级齐平，0 高跟鞋、0 丝袜、100% 整洁利落发型）；同时全部武器回归<strong>纯朴日常原物</strong>——普通透明珍奶杯与拔出粗吸管、7 层原木枫木滑板、真实体育级 600mm 单反大白炮与真实闪光、拉丝银铝镁 Rimowa 拉杆箱，彻底杜绝花哨科幻光污染！</p>
-        <div class="pill-row">
-          <span class="pill">全员像素对齐 57.0% 黄金腿比</span>
-          <span class="pill">较 V7 精确回调 -10%</span>
-          <span class="pill">100% 朴实生活原物 · 零科幻光污</span>
-          <span class="pill">全员整洁发型 · 0 高跟 · 0 丝袜</span>
+      <!-- NCOOL12_START -->
+      <h2 class="section-title nc12-sec-title" style="margin-top:4px;">N-01～N-12 · 高定都市异能新提案（12 位 · 零武器感）</h2>
+      <section class="nc12-hero">
+        <div class="nc12-gate">
+          <strong id="nc12SeedStatus" aria-live="polite">立项种子 · 等待同步六人名单</strong>
+          <small>三方评审板确认立项。下方勾选仅保存在本机，独立于立项名单。</small>
+          <p><strong>鞋袜红线</strong>　鞋型、袜口和材质须与定稿一致。左右按拓扑绑定，支撑脚贴地。急停和跨步时不能漂浮、穿脚、串腿或露底。半透袜沿用腿部拓扑，净空 2.2 mm。</p>
+        </div>
+        <div class="nc12-toolbar">
+          <div class="nc12-toolbar-meta">
+            <strong id="nc12Count">已勾选 0 / 12 位高定新角色</strong>
+            <small id="nc12Preview">勾选下方任意 N-01～N-12，自动保存（vw_ncool12_picks_v1）。</small>
+          </div>
+          <div class="nc12-actions">
+            <button type="button" class="nc12-btn" id="nc12CopyBtn">复制挑选清单</button>
+            <button type="button" class="nc12-btn ghost" id="nc12ClearBtn">清空</button>
+          </div>
         </div>
       </section>
 
-      <div class="section-title">一、V8 全员 57.0% 黄金腿长对齐阵列 &amp; 4 联定稿设定图（点击任意图片放大细看）</div>
+      <article class="nc12-card">
+        <div class="card-head">
+          <h3>Sheet 1 · N-01～N-03｜Zippo 打火机 / 导演场记板 / 红色电话听筒</h3>
+          <span class="nc12-badge">幽蓝火浪 · 时停剪辑 · 声波回响</span>
+        </div>
+        <div class="nc12-img-box">
+          <img class="zoomable" src="./assets/voidwalker/concepts/ncool12_01_03.jpg" alt="N-01 Zippo 打火机（女） / N-02 导演场记板（女） / N-03 朱红复古拨盘电话听筒（女）" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="nc12-chips">
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-01 Zippo 打火机（女·幽蓝火浪）" /><span>N-01 · Zippo 打火机</span></span>
+            <span class="nc-chip-desc">女 · 短黑波波头｜黑短款机车皮夹克 + 白 T + 深灰阔腿西裤 + 厚底乐福鞋</span>
+            <span class="nc-chip-power">异能：幽蓝火苗流烟 · 瞬燃热浪 / 火星残影</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-02 导演场记板（女·时停剪辑）" /><span>N-02 · 导演场记板</span></span>
+            <span class="nc-chip-desc">女 · 湿发背头｜黑白解构短款双排扣西装 + 高腰黑阔腿西裤 + 尖头短靴</span>
+            <span class="nc-chip-power">异能：金色剪辑框 · 时停定格 / 分镜回溯</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-03 红色电话听筒（女·声波震颤）" /><span>N-03 · 红色电话听筒</span></span>
+            <span class="nc-chip-desc">女 · 微卷短发+玳瑁墨镜｜卡其长风衣 + 黑开叉吊带裙 + 黑丝高跟</span>
+            <span class="nc-chip-power">异能：朱红拨盘听筒与螺旋线 · 粉红声波回响</span>
+          </label>
+        </div>
+      </article>
+
+      <article class="nc12-card">
+        <div class="card-head">
+          <h3>Sheet 2 · N-04～N-06｜Walkman 随身听 / 滑板 / 镜面魔方</h3>
+          <span class="nc12-badge">01 REWIND · 02 KINETIC · 03 PRISM</span>
+        </div>
+        <div class="nc12-img-box">
+          <img class="zoomable" src="./assets/voidwalker/concepts/ncool12_04_06.jpg" alt="N-04 Walkman 随身听（女·01 REWIND） / N-05 滑板（女·02 KINETIC） / N-06 镜面魔方（男·03 PRISM）" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="nc12-chips">
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-04 Walkman 随身听（女·磁带倒带）" /><span>N-04 · Walkman 随身听</span><span class="nc-chip-tag">01 // REWIND</span></span>
+            <span class="nc-chip-desc">女 · 银白碎发+choker｜银灰短款连帽机能夹克 + 黑皮带短裤 + 马丁靴</span>
+            <span class="nc-chip-power">异能：银色随身听 + 漂浮磁带 · 倒带变速</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-05 滑板（女·动能滑行）" /><span>N-05 · 滑板</span><span class="nc-chip-tag">02 // KINETIC</span></span>
+            <span class="nc-chip-desc">女 · 高马尾｜浅灰露脐运动背心 + 深炭束脚工装裤 + 高帮球鞋</span>
+            <span class="nc-chip-power">异能：橙轮滑板 · 琥珀动能弧 / 腾空冲击</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-06 镜面魔方（男·棱镜折射）" /><span>N-06 · 镜面魔方</span><span class="nc-chip-tag">03 // PRISM</span></span>
+            <span class="nc-chip-desc">男 · 黑中分短发｜浅灰长款呢子风衣 + 全黑高领 + 黑西裤黑皮鞋黑手套</span>
+            <span class="nc-chip-power">异能：悬浮镜面魔方 · 棱镜碎晶 / 空间折叠</span>
+          </label>
+        </div>
+      </article>
+
+      <article class="nc12-card">
+        <div class="card-head">
+          <h3>Sheet 3 · N-07～N-09｜苏打虹吸壶 / Y2K 银色墨镜 / 红色拳击手套</h3>
+          <span class="nc12-badge">高压气泡 · 棱镜光盾 · 压缩气爆</span>
+        </div>
+        <div class="nc12-img-box">
+          <img class="zoomable" src="./assets/voidwalker/concepts/ncool12_07_09.jpg" alt="N-07 苏打虹吸壶（女） / N-08 Y2K 银色墨镜（女） / N-09 红色拳击手套（女）" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="nc12-chips">
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-07 苏打虹吸壶（女·高压气泡爆破）" /><span>N-07 · 苏打虹吸壶</span></span>
+            <span class="nc-chip-desc">女 · 金色齐刘海波波头｜纯白短款机能夹克 + 灰蓝骑行短裤 + 白老爹鞋</span>
+            <span class="nc-chip-power">异能：玻璃金属虹吸壶 · 冰蓝气泡流 / 浮空喷涌</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-08 Y2K 银色墨镜（女·视觉过载）" /><span>N-08 · Y2K 银色墨镜</span></span>
+            <span class="nc-chip-desc">女 · 高马尾｜全黑高领紧身衣 + 不对称开叉皮裙 + 银色高跟短靴 + 黑手套</span>
+            <span class="nc-chip-power">异能：护目镜墨镜 + 6 面棱镜玻璃面板 · 致盲折射</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-09 拳击手套（女·压缩气爆）" /><span>N-09 · 拳击手套</span></span>
+            <span class="nc-chip-desc">女 · 小麦肤色+高编发长辫｜黑运动背心 + 浅灰抽绳卫裤 + 小白鞋</span>
+            <span class="nc-chip-power">异能：红色拳击手套 · 暗红压缩气爆星芒重击</span>
+          </label>
+        </div>
+      </article>
+
+      <article class="nc12-card">
+        <div class="card-head">
+          <h3>Sheet 4 · N-10～N-12｜银色大喇叭扩音器 / 透明冰蓝折扇 / 香薰蜡烛杯</h3>
+          <span class="nc12-badge">次声波圈 · 寒霜气流 · 琥珀暖烟</span>
+        </div>
+        <div class="nc12-img-box">
+          <img class="zoomable" src="./assets/voidwalker/concepts/ncool12_10_12.jpg" alt="N-10 金属扩音器（男） / N-11 透明冰蓝折扇（女） / N-12 香薰蜡烛杯（女）" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="nc12-chips">
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-10 金属扩音器（男·次声波冲击）" /><span>N-10 · 金属扩音器</span></span>
+            <span class="nc-chip-desc">男 · 短黑刺头+耳钉｜黑短款工装夹克 + 荧光绿斜跨织带 + 纯白阔腿工装裤 + 绿白球鞋</span>
+            <span class="nc-chip-power">异能：肩扛银色大喇叭扩音器 · 翠绿次声波圈</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-11 透明冰蓝折扇（女·寒霜切风）" /><span>N-11 · 透明冰蓝折扇</span></span>
+            <span class="nc-chip-desc">女 · 低盘发+耳坠｜勃艮第红挂脖削肩短上衣 + 米白高腰阔腿西裤 + 黑尖头高跟</span>
+            <span class="nc-chip-power">异能：透明冰蓝折扇 · 寒霜气流弧 / 扇面屏障</span>
+          </label>
+          <label class="nc-chip">
+            <span class="nc-chip-head"><input type="checkbox" value="N-12 香薰蜡烛杯（女·烟雾迷境）" /><span>N-12 · 香薰蜡烛杯</span></span>
+            <span class="nc-chip-desc">女 · 黑微卷短发｜深灰廓形长风衣披肩 + 藕紫丝绸吊带 + 深灰阔腿西裤 + 黑短靴</span>
+            <span class="nc-chip-power">异能：大号玻璃香薰蜡烛杯 · 琥珀暖烟领域安眠</span>
+          </label>
+        </div>
+      </article>
+      <!-- NCOOL12_END -->
+
+      <!-- PURELIFE12_START -->
+      <details class="rej-fold">
+        <summary><span>[已退回 · 过于家务感] L-01～L-12 纯生活器物旧批次（点开留档查看）</span><span class="rej-arrow">▶</span></summary>
+        <div class="rej-inner">
+          <section class="pl12-hero" style="border-color:rgba(251,113,133,0.45);background:rgba(68,26,38,0.28);">
+            <p><strong style="color:#fb7185;">[已退回 · 过于家务感]</strong> 用户反馈本批次器物偏日杂/家务，已切换至上方 <code>N-01～N-12</code> 高定都市异能新提案。下方仅作留档。</p>
+            <div class="pl12-toolbar">
+              <div class="pl12-toolbar-meta">
+                <strong id="pl12Count">已勾选 0 / 12 位旧提案</strong>
+                <small id="pl12Preview">仅留档查阅（vw_purelife12_picks_v1）。</small>
+              </div>
+              <div class="pl12-actions">
+                <button type="button" class="pl12-btn" id="pl12CopyBtn">复制清单</button>
+                <button type="button" class="pl12-btn ghost" id="pl12ClearBtn">清空</button>
+              </div>
+            </div>
+          </section>
+
+          <article class="pl12-card">
+            <div class="card-head">
+              <h3>Sheet 1 · L-01～L-03｜程零 / 梁米 / 周啵</h3>
+              <span class="pl12-badge">已退回</span>
+            </div>
+            <div class="pl12-img-box">
+              <img class="zoomable" src="./assets/voidwalker/concepts/purelife12_01_03.jpg" alt="L-01 程零（扫码机·条码时停） / L-02 梁米（智能电饭煲·重力蒸压） / L-03 周啵（奶茶封口机·空间膜封印）" loading="lazy" />
+            </div>
+            <div class="pl12-chips">
+              <label class="pl-chip"><input type="checkbox" value="L-01 程零（扫码机·条码时停）" /><span><strong>L-01 程零</strong>（扫码机·条码时停）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-02 梁米（智能电饭煲·重力蒸压）" /><span><strong>L-02 梁米</strong>（智能电饭煲·重力蒸压）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-03 周啵（奶茶封口机·空间膜封印）" /><span><strong>L-03 周啵</strong>（奶茶封口机·空间膜封印）</span></label>
+            </div>
+          </article>
+
+          <article class="pl12-card">
+            <div class="card-head">
+              <h3>Sheet 2 · L-04～L-06｜沈伞 / 陆耳 / 陶咔</h3>
+              <span class="pl12-badge">已退回</span>
+            </div>
+            <div class="pl12-img-box">
+              <img class="zoomable" src="./assets/voidwalker/concepts/purelife12_04_06.jpg" alt="L-04 沈伞（透明折伞·气压漩涡） / L-05 陆耳（蓝牙耳机盒·绝对静音） / L-06 陶咔（复古拍立得·残影克隆）" loading="lazy" />
+            </div>
+            <div class="pl12-chips">
+              <label class="pl-chip"><input type="checkbox" value="L-04 沈伞（透明折伞·气压漩涡）" /><span><strong>L-04 沈伞</strong>（透明折伞·气压漩涡）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-05 陆耳（蓝牙耳机盒·绝对静音）" /><span><strong>L-05 陆耳</strong>（蓝牙耳机盒·绝对静音）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-06 陶咔（复古拍立得·残影克隆）" /><span><strong>L-06 陶咔</strong>（复古拍立得·残影克隆）</span></label>
+            </div>
+          </article>
+
+          <article class="pl12-card">
+            <div class="card-head">
+              <h3>Sheet 3 · L-07～L-09｜许电 / 老宋 / 顾晾</h3>
+              <span class="pl12-badge">已退回</span>
+            </div>
+            <div class="pl12-img-box">
+              <img class="zoomable" src="./assets/voidwalker/concepts/purelife12_07_09.jpg" alt="L-07 许电（共享充电宝·电磁过载） / L-08 老宋（扫地机器人·引力清扫） / L-09 顾晾（金属晾衣架·风压悬停）" loading="lazy" />
+            </div>
+            <div class="pl12-chips">
+              <label class="pl-chip"><input type="checkbox" value="L-07 许电（共享充电宝·电磁过载）" /><span><strong>L-07 许电</strong>（共享充电宝·电磁过载）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-08 老宋（扫地机器人·引力清扫）" /><span><strong>L-08 老宋</strong>（扫地机器人·引力清扫）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-09 顾晾（金属晾衣架·风压悬停）" /><span><strong>L-09 顾晾</strong>（金属晾衣架·风压悬停）</span></label>
+            </div>
+          </article>
+
+          <article class="pl12-card">
+            <div class="card-head">
+              <h3>Sheet 4 · L-10～L-12｜谭碗 / 季纸 / 严壶</h3>
+              <span class="pl12-badge">已退回</span>
+            </div>
+            <div class="pl12-img-box">
+              <img class="zoomable" src="./assets/voidwalker/concepts/purelife12_10_12.jpg" alt="L-10 谭碗（青花面碗·热对流浮空） / L-11 季纸（热敏小票机·命运指令卷） / L-12 严壶（搪瓷保温瓶·时间蒸雾）" loading="lazy" />
+            </div>
+            <div class="pl12-chips">
+              <label class="pl-chip"><input type="checkbox" value="L-10 谭碗（青花面碗·热对流浮空）" /><span><strong>L-10 谭碗</strong>（青花面碗·热对流浮空）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-11 季纸（热敏小票机·命运指令卷）" /><span><strong>L-11 季纸</strong>（热敏小票机·命运指令卷）</span></label>
+              <label class="pl-chip"><input type="checkbox" value="L-12 严壶（搪瓷保温瓶·时间蒸雾）" /><span><strong>L-12 严壶</strong>（搪瓷保温瓶·时间蒸雾）</span></label>
+            </div>
+          </article>
+        </div>
+      </details>
+      <!-- PURELIFE12_END -->
+
+      <!-- CREATIVE30_START -->
+      <details class="rej-fold">
+        <summary><span>[已退回 · 偏武器感] S-01～S-30 历史提案（永久否决 · 点开留档查看）</span><span class="rej-arrow">▶</span></summary>
+        <div class="rej-inner">
+      <h2 class="section-title">[已退回] S-01～S-30 提案 · 含武器感，用户永久否决（禁止采用）</h2>
+      <section class="intro" style="border-color: rgba(251, 113, 133, 0.55); background: rgba(74, 24, 34, 0.34);">
+        <p><strong style="color:#fb7185;">[已退回 · 严禁采用]</strong> 用户明确否决本区 <code>S-01～S-30</code>：<strong>「角色的武器一定要生活化，不要任何武器感。」</strong> 凡混入任何冷/热兵器外形、结构或命名的提案（<strong>剑 / 刃 / 刀 / 戟 / 镰 / 枪 / 炮 / 斧 / 盾 / 镖 / 权杖 / 链锤</strong>等）一律禁用与作废！</p>
+        <p style="margin-top:6px;">Voidwalker 角色随身道具必须 <strong>100% 为纯粹的日常都市生活器物</strong>（<code>香水瓶 / 奶茶杯 / 相机 / 吹风机 / 黑胶 / 网球拍 / 高尔夫杆 / 大音箱 / 溜溜球</code>），<strong>零武器化改造、零刀锋、零枪管炮口、零盾面</strong>；但<strong>技能特效与机制可以且鼓励做出都市异能 / 特异功能感</strong>（如香水迷雾催眠波、相机定格闪光、音箱谐振光环、溜溜球念动力回收、吹风机风暴涡流）。下方图片仅作历史退回留档。</p>
+        <div class="pill-row">
+          <span class="pill" style="border-color:rgba(251,113,133,0.6);color:#fda4af;">[已退回] S-01～S-30</span>
+          <span class="pill">零武器感 · 100% 生活器物</span>
+          <span class="pill">禁剑/刃/刀/枪/炮/斧/盾/镖/权杖</span>
+          <span class="pill">仅留档 · 严禁排产</span>
+        </div>
+      </section>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 1 · S-01～S-03｜致命优雅与高定冷艳（打火机御姐 / 液态金大码超模 / 吊灯芭蕾恶女）</h2>
+          <p>Mugler 丝绒高开叉、Paloma 液态金大码女神、冷白芭蕾水晶锤——高定剪影 + 超巨型日常奇幻武器。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_01_03.jpg" alt="Batch 1 · S-01～S-03｜致命优雅与高定冷艳（打火机御姐 / 液态金大码超模 / 吊灯芭蕾恶女）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-01</strong></td><td>绯晶巨型打火机 · 红唇御姐</td><td>1.76m · 丰腴沙漏御姐</td><td><code>2.2×</code></td><td>火焰丝带横扫 + 灼焰火柱喷射</td></tr>
+<tr><td><strong>S-02</strong></td><td>巨型珍珠耳环双环刃 · 液态金超模</td><td>1.94m · 高挑丰腴大码 diva</td><td><code>2.3×</code></td><td>双巨环飞旋回旋镖 + 护体金光环</td></tr>
+<tr><td><strong>S-03</strong></td><td>水晶吊灯锤 · 芭蕾冷面恶女</td><td>1.68m · 蜂腰纤细冷艳女</td><td><code>2.1×</code></td><td>棱镜重锤砸飞 + 碎晶扇形散射</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-01"><input type="checkbox" value="S-01 绯晶巨型打火机 · 红唇御姐" /><span><strong>S-01</strong> 绯晶巨型打火机 · 红唇御姐</span></label>
+<label class="pick-chip" data-cid="S-02"><input type="checkbox" value="S-02 巨型珍珠耳环双环刃 · 液态金超模" /><span><strong>S-02</strong> 巨型珍珠耳环双环刃 · 液态金超模</span></label>
+<label class="pick-chip" data-cid="S-03"><input type="checkbox" value="S-03 水晶吊灯锤 · 芭蕾冷面恶女" /><span><strong>S-03</strong> 水晶吊灯锤 · 芭蕾冷面恶女</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 2 · S-04～S-06｜银发大佬与反差重装（鎏金怀表大叔 / 红酒冰刃肌肉女 / 翡翠玉牌巨汉）</h2>
+          <p>Rick Owens 敞领西装银发叔、低体脂肌肉女神、Prada 翡翠丝绸虎背巨汉。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_04_06.jpg" alt="Batch 2 · S-04～S-06｜银发大佬与反差重装（鎏金怀表大叔 / 红酒冰刃肌肉女 / 翡翠玉牌巨汉）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-04</strong></td><td>鎏金怀表链锤 · 银发大佬</td><td>1.89m · 宽肩胸肌熟男</td><td><code>2.4×</code></td><td>链锤大范围横扫 + 时停减速场</td></tr>
+<tr><td><strong>S-05</strong></td><td>红酒高脚杯冰刃 · 肌肉女神</td><td>1.79m · 倒三角雕塑健美女</td><td><code>2.1×</code></td><td>绯红冰锥爆射 + 霜晶破甲斩</td></tr>
+<tr><td><strong>S-06</strong></td><td>翡翠巨型麻将盾 · 纹身巨汉</td><td>1.98m · 魁梧宽背绅士</td><td><code>2.5×</code></td><td>玉牌重撞击飞 + 震地护盾冲击</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-04"><input type="checkbox" value="S-04 鎏金怀表链锤 · 银发大佬" /><span><strong>S-04</strong> 鎏金怀表链锤 · 银发大佬</span></label>
+<label class="pick-chip" data-cid="S-05"><input type="checkbox" value="S-05 红酒高脚杯冰刃 · 肌肉女神" /><span><strong>S-05</strong> 红酒高脚杯冰刃 · 肌肉女神</span></label>
+<label class="pick-chip" data-cid="S-06"><input type="checkbox" value="S-06 翡翠巨型麻将盾 · 纹身巨汉" /><span><strong>S-06</strong> 翡翠巨型麻将盾 · 纹身巨汉</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 3 · S-07～S-09｜锐利光影与镜面异能（粉饼镜盾+口红剑 / 安全别针帅T / 蝶形墨镜双镖）</h2>
+          <p>Miu Miu 千金、Vivienne × Yohji 极瘦帅 T、Courrèges 1.60m 锋利成年辣妹。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_07_09.jpg" alt="Batch 3 · S-07～S-09｜锐利光影与镜面异能（粉饼镜盾+口红剑 / 安全别针帅T / 蝶形墨镜双镖）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-07</strong></td><td>粉饼镜盾+口红光剑 · Y2K千金</td><td>1.72m · 蜜桃曲线千金</td><td><code>2.2×</code></td><td>镜盾反射激光 + 口红光刃突刺</td></tr>
+<tr><td><strong>S-08</strong></td><td>巨型银色安全别针长枪 · 帅T</td><td>1.84m · 极瘦俊美中性人</td><td><code>2.4×</code></td><td>长枪贯穿挑飞 + 电流丝线牵引</td></tr>
+<tr><td><strong>S-09</strong></td><td>蝶形墨镜双回旋镖 · 锋利辣妹</td><td>1.60m · 娇小高颜成年女</td><td><code>2.1×</code></td><td>双镖交叉激光 + 闪现致盲</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-07"><input type="checkbox" value="S-07 粉饼镜盾+口红光剑 · Y2K千金" /><span><strong>S-07</strong> 粉饼镜盾+口红光剑 · Y2K千金</span></label>
+<label class="pick-chip" data-cid="S-08"><input type="checkbox" value="S-08 巨型银色安全别针长枪 · 帅T" /><span><strong>S-08</strong> 巨型银色安全别针长枪 · 帅T</span></label>
+<label class="pick-chip" data-cid="S-09"><input type="checkbox" value="S-09 蝶形墨镜双回旋镖 · 锋利辣妹" /><span><strong>S-09</strong> 蝶形墨镜双回旋镖 · 锋利辣妹</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 4 · S-10～S-12｜霓虹夜场与声波狂潮（双CD光翼 / 音叉太刀男模 / 水母霓虹伞）</h2>
+          <p>Diesel 金属辣妹、Prada 冰蓝男模、Iris van Herpen 珠光水母缪斯。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_10_12.jpg" alt="Batch 4 · S-10～S-12｜霓虹夜场与声波狂潮（双CD光翼 / 音叉太刀男模 / 水母霓虹伞）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-10</strong></td><td>双巨型CD蝶翼盾 · 夜场辣妹</td><td>1.77m · 健美曲线辣妹</td><td><code>2.3×</code></td><td>全息碟片斩击 + 声波击退翼盾</td></tr>
+<tr><td><strong>S-11</strong></td><td>巨型银色音叉太刀 · 冷艳男模</td><td>1.91m · 极瘦高挑男模</td><td><code>2.4×</code></td><td>共鸣拔刀斩 + 同心声波眩晕</td></tr>
+<tr><td><strong>S-12</strong></td><td>透明水母霓虹伞 · 梨形缪斯</td><td>1.69m · 慵懒梨形女神</td><td><code>2.2×</code></td><td>触须柔鞭牵制 + 缓降浮空护罩</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-10"><input type="checkbox" value="S-10 双巨型CD蝶翼盾 · 夜场辣妹" /><span><strong>S-10</strong> 双巨型CD蝶翼盾 · 夜场辣妹</span></label>
+<label class="pick-chip" data-cid="S-11"><input type="checkbox" value="S-11 巨型银色音叉太刀 · 冷艳男模" /><span><strong>S-11</strong> 巨型银色音叉太刀 · 冷艳男模</span></label>
+<label class="pick-chip" data-cid="S-12"><input type="checkbox" value="S-12 透明水母霓虹伞 · 梨形缪斯" /><span><strong>S-12</strong> 透明水母霓虹伞 · 梨形缪斯</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 5 · S-13～S-15｜高定机械与反差美学（F1轮椅女皇 / 卷发棒雷戟 / 指甲剪镰刀）</h2>
+          <p>彻底告别普通工服：皮草披肩 F1 碳翼轮椅女皇、电光卷发棒长戟、人形高度指甲剪死神镰刀！</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_13_15.jpg" alt="Batch 5 · S-13～S-15｜高定机械与反差美学（F1轮椅女皇 / 卷发棒雷戟 / 指甲剪镰刀）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-13</strong></td><td>F1羽翼碳纤轮椅 · 冰冠女皇</td><td>1.48m 坐姿 · 高定银白</td><td><code>2.0×</code></td><td>涡轮漂移撞飞 + 双电弧尾翼炮</td></tr>
+<tr><td><strong>S-14</strong></td><td>镀铬卷发棒雷戟 · 小麦肌御姐</td><td>1.75m · 阳光沙漏御姐</td><td><code>2.2×</code></td><td>紫电长戟突刺 + 等离子螺旋电弧</td></tr>
+<tr><td><strong>S-15</strong></td><td>巨型银色指甲剪镰刀 · 哥特甜酷</td><td>1.58m · 娇小锐利成年女</td><td><code>2.5×</code></td><td>死神镰刀勾拉 + 断钢重斩击飞</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-13"><input type="checkbox" value="S-13 F1羽翼碳纤轮椅 · 冰冠女皇" /><span><strong>S-13</strong> F1羽翼碳纤轮椅 · 冰冠女皇</span></label>
+<label class="pick-chip" data-cid="S-14"><input type="checkbox" value="S-14 镀铬卷发棒雷戟 · 小麦肌御姐" /><span><strong>S-14</strong> 镀铬卷发棒雷戟 · 小麦肌御姐</span></label>
+<label class="pick-chip" data-cid="S-15"><input type="checkbox" value="S-15 巨型银色指甲剪镰刀 · 哥特甜酷" /><span><strong>S-15</strong> 巨型银色指甲剪镰刀 · 哥特甜酷</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 6 · S-16～S-18｜新海派摩登奇想（折扇血金刃 / 青花锦鲤水炮 / 翡翠算盘盾）</h2>
+          <p>解构丝绸旗袍风衣御姐、上下×Veilance 瓷瓶水炮公子、香槟金海派富贵贵妇。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_16_18.jpg" alt="Batch 6 · S-16～S-18｜新海派摩登奇想（折扇血金刃 / 青花锦鲤水炮 / 翡翠算盘盾）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-16</strong></td><td>巨型折扇血金断头台 · 狐系御姐</td><td>1.78m · 长腿冷艳御姐</td><td><code>2.3×</code></td><td>展扇月牙气刃 + 疾风后撤步</td></tr>
+<tr><td><strong>S-17</strong></td><td>青花瓷锦鲤花瓶水炮 · 温润男</td><td>1.83m · 宽胸温润青年</td><td><code>2.4×</code></td><td>高压潮汐锦鲤炮 + 友军水幕治疗</td></tr>
+<tr><td><strong>S-18</strong></td><td>琉璃翡翠算盘盾 · 富贵贵妇</td><td>1.66m · 丰腴微胖贵妇</td><td><code>2.3×</code></td><td>珠算音爆弹反 + 金算护盾光环</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-16"><input type="checkbox" value="S-16 巨型折扇血金断头台 · 狐系御姐" /><span><strong>S-16</strong> 巨型折扇血金断头台 · 狐系御姐</span></label>
+<label class="pick-chip" data-cid="S-17"><input type="checkbox" value="S-17 青花瓷锦鲤花瓶水炮 · 温润男" /><span><strong>S-17</strong> 青花瓷锦鲤花瓶水炮 · 温润男</span></label>
+<label class="pick-chip" data-cid="S-18"><input type="checkbox" value="S-18 琉璃翡翠算盘盾 · 富贵贵妇" /><span><strong>S-18</strong> 琉璃翡翠算盘盾 · 富贵贵妇</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 7 · S-19～S-21｜剧场时间与超现实（玫瑰金沙漏 / 羽毛钢笔枪 / 象棋皇后权杖）</h2>
+          <p>安德姆斯特漂浮天使、圣罗兰钢琴手贵族、Schiaparelli 红发欧美超模。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_19_21.jpg" alt="Batch 7 · S-19～S-21｜剧场时间与超现实（玫瑰金沙漏 / 羽毛钢笔枪 / 象棋皇后权杖）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-19</strong></td><td>玻璃沙漏重力炸弹 · 中性天使</td><td>1.82m · 雕塑苍白中性人</td><td><code>2.2×</code></td><td>重力沙漏塌缩 + 缓速时域罩</td></tr>
+<tr><td><strong>S-20</strong></td><td>巨型银色钢笔长矛 · 钢琴手</td><td>1.92m · 修长贵族男</td><td><code>2.4×</code></td><td>墨瓣横扫长枪 + 钴蓝穿透笔锋</td></tr>
+<tr><td><strong>S-21</strong></td><td>大理石象棋皇后权杖 · 红发超模</td><td>1.75m · 丰腴霸气超模</td><td><code>2.3×</code></td><td>王后重砸震波 + 直线突进将军</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-19"><input type="checkbox" value="S-19 玻璃沙漏重力炸弹 · 中性天使" /><span><strong>S-19</strong> 玻璃沙漏重力炸弹 · 中性天使</span></label>
+<label class="pick-chip" data-cid="S-20"><input type="checkbox" value="S-20 巨型银色钢笔长矛 · 钢琴手" /><span><strong>S-20</strong> 巨型银色钢笔长矛 · 钢琴手</span></label>
+<label class="pick-chip" data-cid="S-21"><input type="checkbox" value="S-21 大理石象棋皇后权杖 · 红发超模" /><span><strong>S-21</strong> 大理石象棋皇后权杖 · 红发超模</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 8 · S-22～S-24｜极彩潮玩与气泡爆破（琉璃弹珠炮 / 浮空云朵滑板 / 泡泡星环炮）</h2>
+          <p>水晶羽绒潮女、珠光橘浮空滑手、Marine Serre 沙滩球级泡泡女王。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_22_24.jpg" alt="Batch 8 · S-22～S-24｜极彩潮玩与气泡爆破（琉璃弹珠炮 / 浮空云朵滑板 / 泡泡星环炮）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-22</strong></td><td>彩虹琉璃弹珠炮 · 双丸子头</td><td>1.57m · 娇小丰润成年女</td><td><code>2.4×</code></td><td>行星弹珠连射 + 墙面多次弹射</td></tr>
+<tr><td><strong>S-23</strong></td><td>浮空金属滑板 · 阳光滑手</td><td>1.74m · 健美阳光男</td><td><code>2.2×</code></td><td>气环贴地漂移 + 旋板飞踢击飞</td></tr>
+<tr><td><strong>S-24</strong></td><td>巨型泡泡星环炮 · 蜜桃卷发女</td><td>1.63m · 甜酷沙漏女</td><td><code>2.5×</code></td><td>巨型虹彩泡泡禁锢 + 爆裂范围伤</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-22"><input type="checkbox" value="S-22 彩虹琉璃弹珠炮 · 双丸子头" /><span><strong>S-22</strong> 彩虹琉璃弹珠炮 · 双丸子头</span></label>
+<label class="pick-chip" data-cid="S-23"><input type="checkbox" value="S-23 浮空金属滑板 · 阳光滑手" /><span><strong>S-23</strong> 浮空金属滑板 · 阳光滑手</span></label>
+<label class="pick-chip" data-cid="S-24"><input type="checkbox" value="S-24 巨型泡泡星环炮 · 蜜桃卷发女" /><span><strong>S-24</strong> 巨型泡泡星环炮 · 蜜桃卷发女</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 9 · S-25～S-27｜港风胶片与机械喷射（35mm胶片盾 / 手风琴音炮 / 易拉罐喷射剑）</h2>
+          <p>Margiela 港风冷艳女王、Dries 花卉大胡子魅力男、Acronym 汽水推进器酷女。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_25_27.jpg" alt="Batch 9 · S-25～S-27｜港风胶片与机械喷射（35mm胶片盾 / 手风琴音炮 / 易拉罐喷射剑）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-25</strong></td><td>35mm胶片盘盾鞭 · 港风女王</td><td>1.85m · 极瘦骨感御姐</td><td><code>2.3×</code></td><td>胶片长鞭抽飞 + 慢镜定格斩</td></tr>
+<tr><td><strong>S-26</strong></td><td>红玉手风琴音爆炮 · 魅力男</td><td>1.76m · 肌肉厚胸男</td><td><code>2.2×</code></td><td>拉合音波冲击波 + 震荡控场</td></tr>
+<tr><td><strong>S-27</strong></td><td>易拉罐喷射翼+拉环剑 · 酷女</td><td>1.68m · 敏捷短发酷女</td><td><code>2.2×</code></td><td>汽水推进浮空 + 巨型拉环斩</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-25"><input type="checkbox" value="S-25 35mm胶片盘盾鞭 · 港风女王" /><span><strong>S-25</strong> 35mm胶片盘盾鞭 · 港风女王</span></label>
+<label class="pick-chip" data-cid="S-26"><input type="checkbox" value="S-26 红玉手风琴音爆炮 · 魅力男" /><span><strong>S-26</strong> 红玉手风琴音爆炮 · 魅力男</span></label>
+<label class="pick-chip" data-cid="S-27"><input type="checkbox" value="S-27 易拉罐喷射翼+拉环剑 · 酷女" /><span><strong>S-27</strong> 易拉罐喷射翼+拉环剑 · 酷女</span></label></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 10 · S-28～S-30｜压轴神性日常（香槟火箭炮 / 水晶高跟斧 / 旋转木马枪骑）</h2>
+          <p>Celine 红毯金发超模、Mugler 力量舞者、Thom Browne 童话暗黑绅士。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/srank30_28_30.jpg" alt="Batch 10 · S-28～S-30｜压轴神性日常（香槟火箭炮 / 水晶高跟斧 / 旋转木马枪骑）" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>编号</th><th>角色 / 武器</th><th>身形体态</th><th>巨武倍率</th><th>双距离 / 打击感定位</th></tr></thead>
+            <tbody><tr><td><strong>S-28</strong></td><td>香槟瓶火箭炮 · 红毯金发御姐</td><td>1.80m · 闪耀沙漏超模</td><td><code>2.5×</code></td><td>软木塞超音速导弹 + 泡沫爆破击飞</td></tr>
+<tr><td><strong>S-29</strong></td><td>水晶高跟鞋飞刃斧 · 力量舞者</td><td>1.73m · 健美黑皮舞者</td><td><code>2.3×</code></td><td>水晶斧旋斩回旋 + 高跃劈砸</td></tr>
+<tr><td><strong>S-30</strong></td><td>旋转木马星光枪骑 · 暗黑绅士</td><td>1.96m · 高挑宽肩绅士</td><td><code>2.6×</code></td><td>骑士直线冲锋挑飞 + 星芒范围爆</td></tr></tbody>
+          </table>
+          <div class="pick-chips"><label class="pick-chip" data-cid="S-28"><input type="checkbox" value="S-28 香槟瓶火箭炮 · 红毯金发御姐" /><span><strong>S-28</strong> 香槟瓶火箭炮 · 红毯金发御姐</span></label>
+<label class="pick-chip" data-cid="S-29"><input type="checkbox" value="S-29 水晶高跟鞋飞刃斧 · 力量舞者" /><span><strong>S-29</strong> 水晶高跟鞋飞刃斧 · 力量舞者</span></label>
+<label class="pick-chip" data-cid="S-30"><input type="checkbox" value="S-30 旋转木马星光枪骑 · 暗黑绅士" /><span><strong>S-30</strong> 旋转木马星光枪骑 · 暗黑绅士</span></label></div>
+        </div>
+      </article>
+
+
+      <div class="pick-bar" id="pickBar">
+        <div>
+          <strong id="pickCount">已挑选 0 / 30 个角色</strong><br />
+          <small id="pickPreview">勾选上方任意 S-01～S-30，本机自动记忆。</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pick-btn secondary" type="button" id="pickClearBtn">清空</button>
+          <button class="pick-btn" type="button" id="pickCopyBtn">复制挑选清单</button>
+        </div>
+      </div>
+        </div>
+      </details>
+      <!-- CREATIVE30_END -->
+
+
+      
+      <!-- V13_DATUM_START -->
+      <h2 class="section-title">V14 超大武器升级 + 8 基准线横向对比（#634 / #633 / #637 / P-03）</h2>
+      <article class="card">
+        <div class="card-head">
+          <h2>针对反馈全面放大：网球拍面 2.0×（统一白手胶）、高尔夫钛头放大、音箱双金喇叭 1.85×（无线 DJ）、溜溜球本体 2.5×</h2>
+          <p>归一化至真实物理身高（<code>1.72m = 112px</code>）。<code>#634/#633/#637</code> 裆线 <code>45.7%–49.3%</code> 达标；<code>P-03</code> 概念图裆线 <code>41.1%</code>，3D 入炉继续抬升至 <code>~46%</code>。</p>
+        </div>
+        <img class="zoomable" src="/assets/voidwalker/concepts/turnaround_v14_datum_compare_all4.png" alt="V14 4角色超大武器同比例8基准线对比" loading="lazy" />
+        <div style="padding:12px 16px 16px;">
+          <table class="sheet-table">
+            <thead><tr><th>角色</th><th>身高 / px</th><th>腰 / 臀 / 裆 / 膝</th><th>武器放大</th><th>双距离 / 光环战斗机制</th></tr></thead>
+            <tbody>
+              <tr><td><strong>#634 网球拍</strong></td><td>1.74m / 113px</td><td>67.8% / 54.6% / 49.3% / 30.3%</td><td><code>2.0× 拍面</code></td><td>荧光黄网线 + 统一白手胶 · 挥拍近战 + 9.5m 中距重击抽球</td></tr>
+              <tr><td><strong>#633 高尔夫 1 号木</strong></td><td>1.73m / 113px</td><td>63.3% / 51.7% / 47.0% / 28.8%</td><td><code>钛头放大</code></td><td>球杆近战 + 18.0m 超远高尔夫开球打击</td></tr>
+              <tr><td><strong>#637 便携大音箱</strong></td><td>1.77m / 115px</td><td>60.0% / 50.2% / 45.7% / 27.9%</td><td><code>1.85× 双金喇叭</code></td><td>青绿 LED 电平条 · 无线 · 低音击退 + DJ 式 6.5m 友军光环</td></tr>
+              <tr><td><strong>P-03 金属溜溜球</strong></td><td>1.58m / 103px</td><td>60.5% / 45.9% / 41.1%* / 24.8%</td><td><code>2.5× 盾级球体</code></td><td>青色轴承发光核 · 单股绷直白绳（*3D 烘焙抬升至 46%）</td></tr>
+            </tbody>
+          </table>
+          <div class="datum-grid">
+            <figure class="datum-mini"><img class="zoomable" src="/assets/voidwalker/concepts/turnaround_v14_datum_634.png" alt="#634 V14 XL 8基准线" loading="lazy" /><figcaption>#634 网球拍（2.0× 拍面 · 统一白手胶）</figcaption></figure>
+            <figure class="datum-mini"><img class="zoomable" src="/assets/voidwalker/concepts/turnaround_v14_datum_633.png" alt="#633 V14 XL 8基准线" loading="lazy" /><figcaption>#633 高尔夫 1 号木（放大钛头）</figcaption></figure>
+            <figure class="datum-mini"><img class="zoomable" src="/assets/voidwalker/concepts/turnaround_v14_datum_637.png" alt="#637 V14 XL 8基准线" loading="lazy" /><figcaption>#637 双金喇叭复古大音箱（无线）</figcaption></figure>
+            <figure class="datum-mini"><img class="zoomable" src="/assets/voidwalker/concepts/turnaround_v14_datum_p03.png" alt="P-03 V14 XL 8基准线" loading="lazy" /><figcaption>P-03 金属溜溜球（2.5× 球体 + 发光核）</figcaption></figure>
+          </div>
+        </div>
+      </article>
+      <!-- V13_DATUM_END -->
+
+
+
+
+      <div class="section-title">V13-精修三视图（正 FRONT / 侧 SIDE / 背 BACK + 道具细节 · 供 3D 建模与全员同步）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#634 碳素网球拍（高马尾运动御姐 · 8.3 头身）· 三视图定型</h2>
+          <span class="tag-style">正 / 侧无遮挡 / 背 / 拍线细节 · 0 丝袜 0 高跟</span>
+        </div>
+        <div class="img-wrap" data-zoom="#634 碳素网球拍三视图（V13）：深棕黑高马尾 + 冰白工字背运动短装 + 高腰开衩白短裤 + 云朵缓震白球鞋 | SIDE 已移除球拍消除遮挡歧义 | 烘焙备注：手胶统一锁定为白色多孔吸汗手胶" data-src="/assets/voidwalker/concepts/turnaround_v14_634_tennis.jpg?v=1">
+          <img src="/assets/voidwalker/concepts/turnaround_v14_634_tennis.jpg?v=1" alt="#634 碳素网球拍正侧背三视图" loading="eager" />
+          <span class="zoom-hint">点击放大 · #634 网球三视图</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>服装与发型定型</label><div>深棕黑利落高马尾（发束离颈，背面可见发圈束口）；冰白工字背运动短上衣（背面工字带与正面严格一致）+ 微褶开衩白短裤 + 白球鞋。</div></div>
+          <div class="meta-box"><label>武器与烘焙提醒</label><div>哑光黑碳纤维拍框 + 正交拍线 + 荧光黄网球；<strong>入炉烘焙时手胶统一锁定为白色多孔手胶</strong>（修正 <code>FRONT</code> 拍柄底部偏黑差异）。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#633 高尔夫 1 号木（清冷立领御姐 · 8.3 头身）· 三视图定型</h2>
+          <span class="tag-style">正 / 侧 / 背 / 1 号木直杆细节 · 0 丝袜 0 高跟</span>
+        </div>
+        <div class="img-wrap" data-zoom="#633 高尔夫 1 号木三视图（V13）：深褐低马尾 + 米白立领机能短夹克 + 炭黑高领短针织 + 深炭灰微褶短裤 + 石灰褐越野球鞋 | 银黑钛金属直杆 1 号木与凹坑白球" data-src="/assets/voidwalker/concepts/turnaround_v14_633_golf.jpg?v=1">
+          <img src="/assets/voidwalker/concepts/turnaround_v14_633_golf.jpg?v=1" alt="#633 高尔夫 1 号木正侧背三视图" loading="eager" />
+          <span class="zoom-hint">点击放大 · #633 高尔夫三视图</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>服装与发型定型</label><div>深褐低马尾收束于后颈；米白立领短夹克（暗拉链、背面育克线、袖口扣一致）+ 炭黑高领短针织 + 炭灰高腰短裤（背面双嵌线口袋清晰）。</div></div>
+          <div class="meta-box"><label>武器与烘焙约束</label><div>银黑钛金属 1 号木硬杆身笔直零弯曲，绑定右手握点与右肩搭靠约束，搭配凹坑白高尔夫球。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#637 便携大音箱（温润帅 T · 8.3 头身）· 三视图定型（已去悬空电线）</h2>
+          <span class="tag-style">纯无线金属灰双喇叭 · 一体硬提手 · LEMAIRE/Nanamica</span>
+        </div>
+        <div class="img-wrap" data-zoom="#637 便携大音箱温润 T 三视图（V13）：三七分极简黑短发 + 深咖工装短夹克 + 敞领米白府绸衬衫 + 橄榄灰双褶宽西裤 | 彻底移除旧版悬空螺旋电线，改纯无线硬提手肩扛" data-src="/assets/voidwalker/concepts/turnaround_v14_637_boombox.jpg?v=1">
+          <img src="/assets/voidwalker/concepts/turnaround_v14_637_boombox.jpg?v=1" alt="#637 便携大音箱正侧背三视图" loading="eager" />
+          <span class="zoom-hint">点击放大 · #637 音箱三视图</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>服装与发型定型</label><div>三七分整洁黑短发（侧/背发际收边利落）；深咖短款工装夹克（双胸袋盖、背育克与腰部调节扣）+ 米白府绸衬衫 + 橄榄灰高腰双褶宽西裤。</div></div>
+          <div class="meta-box"><label>核心修复</label><div><strong>彻底移除旧图悬空无插头的黑色螺旋线</strong>，改为纯无线复古双喇叭磁带音箱，左手握实顶部硬提手肩扛（烘焙时肩部留接触阴影）。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>P-03 动能金属溜溜球（娇小高颜值年轻成人 · ~1.58m / 7.7 头身）· 三视图定型</h2>
+          <span class="tag-style">年轻成人潮人 · 0 幼态 · 单股紧绷直绳</span>
+        </div>
+        <div class="img-wrap" data-zoom="P-03 动能金属溜溜球三视图（V13）：1.58m / 7.7 头身年轻成人潮人（绝非小孩）| 逗号刘海整洁短发 + 燕麦白结构感衬衫夹克 + 炭黑 T + 百慕大短裤 + 锯齿底越野鞋 | 单股紧绷直绳直连银灰蝶形金属溜溜球轴承槽" data-src="/assets/voidwalker/concepts/turnaround_v14_p03_yoyo.jpg?v=1">
+          <img src="/assets/voidwalker/concepts/turnaround_v14_p03_yoyo.jpg?v=1" alt="P-03 动能金属溜溜球正侧背三视图" loading="eager" />
+          <span class="zoom-hint">点击放大 · P-03 溜溜球三视图</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>比例与服装定型</label><div>严格维持 <strong>~1.58m / 7.7 头身</strong> 纤瘦年轻成人比例（杜绝幼态/童感）；暖燕麦白衬衫夹克（前双袋盖、后育克与工字褶）+ 炭黑 T + 剪裁百慕大短裤 + 越野鞋。</div></div>
+          <div class="meta-box"><label>武器与烘焙约束</label><div>阳极氧化银灰金属蝶形溜溜球，<strong>仅一根紧绷白色单线</strong>自右手中指直连轴承槽（零双线、零缠绕）；运行时按手掌-球体两点实时拉直。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">V12-零、Wave 4 终极实烘验收（全员 pixel_mist 朦胧像素脸 + 羽化刘海 + 5 档差异身材 + #5970 纯粹原版对照）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#597 绯丝 V4（1.75m 沙漏御姐）· 朦胧像素脸 + 9 束羽化法式刘海 + 32cm 红宝石香水</h2>
+          <span class="tag-style">pixel_mist 朦胧脸 · 羽化刘海 · 原装回归 · 选人厅旁附 #5970 纯粹原版对照</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#597 绯丝 V5：原初94519e7连续8节点无折点骨盆+水滴臀+纤细小腿手部 | pixel_mist朦胧脸+9束羽化法式刘海 | 休闲抬腕嗅香微动作 | 32cm巨瓶香水挺胸直臂喷射" data-src="/assets/voidwalker/concepts/feisi_597_dramatic_v3_proof.png?v=16">
+          <img src="/assets/voidwalker/concepts/feisi_597_dramatic_v3_proof.png?v=16" alt="#597 绯丝 V5 科学解剖与水滴臀实烘表" loading="eager" />
+          <span class="zoom-hint">点击放大 · #597 V5 解剖对照</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>94519e7 连续 8 节点 + 水滴臀</label><div>彻底删除人造裆部折断点与叠加外扩，骨盆纵高恒定 12% 零压扁；小腿 0.86 / 踝 0.84 纤细修长；待机新增抬腕轻嗅香水微动作。</div></div>
+          <div class="meta-box"><label>#5970 绯丝·原初同屏对照</label><div>从最早 <code>94519e7</code> 历史提交原封不动提取的纯粹原版已置顶紧挨 <code>#597</code>，随时手机同屏 A/B 对比。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#630 琥珀 V5（1.64m 娇小水滴曲线）· 彻底根治屁股堆肉 + 纤细小腿手部 + 晃杯吸奶茶微动作</h2>
+          <span class="tag-style">94519e7 无折点连续骨盆 · 0 马鞍袋堆肉 · 纤细小腿/手部 · pixel_mist</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#630 琥珀 V5：沿用94519e7连续8节点骨盆(12%纵高零压扁)彻底消除屁股堆肉与马鞍袋 | 水滴圆润翘臀+纤细修长小腿(0.86)与手部 | 空气八字刘海+pixel_mist | 休闲晃杯吸奶茶微动作" data-src="/assets/voidwalker/concepts/boba_630_83head_calib_proof.png?v=16">
+          <img src="/assets/voidwalker/concepts/boba_630_83head_calib_proof.png?v=16" alt="#630 琥珀 V5 无堆肉科学解剖与微动作实烘表" loading="eager" />
+          <span class="zoom-hint">点击放大 · #630 V5 解剖对照</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>彻底消除堆肉与马鞍袋</label><div>删掉人造裆部 Z 折断点与 4 层叠加外扩（<code>thighThicknessScale=1.00, hipFlareX=8.5mm</code>），腰→胯→臀→纤细小腿一条连续自然弧线，BVH +5.8mm 0 穿模。</div></div>
+          <div class="meta-box"><label>空气八字刘海 + 晃杯微动作</label><div>羽化八字刘海 + 安静 <code>pixel_mist</code> 眼神；待机穿插晃动奶茶杯检查吸管微动作。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#631 岚镜（1.80m 最高极瘦温润 T）· 零斜挎包 + 韩式层次狼尾短发 + 朦胧像素脸</h2>
+          <span class="tag-style">1.80m 最高极瘦 · 0 包 0 绳 · 韩式层次狼尾 · 1.15× 白炮长焦</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#631 岚镜：H=1.80m 全场最高超模瘦T | 彻底删除斜挎包与一切背带 | 7:3 韩式羽化狼尾短发告别蘑菇头 | pixel_mist 朦胧脸 | 1.15× 600mm 大白炮" data-src="/assets/voidwalker/concepts/camera_631_clean_t_proof.png?v=14">
+          <img src="/assets/voidwalker/concepts/camera_631_clean_t_proof.png?v=14" alt="#631 岚镜 1.80m 狼尾短发 pixel_mist 实烘表" loading="eager" />
+          <span class="zoom-hint">点击放大 · #631 狼尾真 T</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>韩式 7:3 羽化狼尾短发</label><div>告别圆形灰蘑菇头，多束层次碎发斜刘海 + 利落发尾，100% 秃头可拆分。</div></div>
+          <div class="meta-box"><label>1.80m 超模瘦真 T 骨架</label><div>宽肩 +12%、平胸 -55%、窄胯 -13%、0 包 0 绳，与娇小 #630 形成鲜明身高体型反差。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#632 雷汐 V2（1.70m 瘦健跑者）· 百褶网球裙 0 穿模 + 14 段自然软绳 + 三区弹性 &amp; 吹刘海微动作</h2>
+          <span class="tag-style">14 段重力 U 形软绳 · 胸/臀/大腿全动作弹性 · 纤细小腿与手部 · 休闲吹刘海微动作</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#632 雷汐 V2：瘦健运动体型 + 冰白机能拉链上衣+深灰16褶网球裙（BVH +5.6mm 0穿模）| 14段重力悬垂U形软绳 | 胸/臀/大腿三区耦合弹性（含吹风后坐力）| -8%纤细小腿与修长手部 | 休闲抬吹风机轻吹刘海微动作 + 三段式蓄力攻击" data-src="/assets/voidwalker/concepts/dryer_632_proof.png?v=15">
+          <img src="/assets/voidwalker/concepts/dryer_632_proof.png?v=15" alt="#632 雷汐 V2 软绳运动裙与三区弹性微动作实烘表" loading="eager" />
+          <span class="zoom-hint">点击放大 · #632 软绳+弹性微动作</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>真·14 段重力悬垂软绳 + 三区弹性</label><div>柔和 U 形绳环全动作绝不拖地；恢复贴合运动体型的胸/臀/大腿耦合弹性（奔跑 2.58cm、后坐力 1.86cm）+ 纤细小腿与修长手部。</div></div>
+          <div class="meta-box"><label>休闲微动作 + 三段式攻击</label><div>待机穿插重心摆胯与抬吹风机试吹刘海微动作；攻击含蓄力→热风后坐力回弹→收招三阶段。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#636 墨碟 V2（1.745m 超模极瘦）· 手中放平搓碟 DJ + 超宽黑降落伞裤 + 三区弹性 &amp; 反搓微动作</h2>
+          <span class="tag-style">左手托底平放黑胶 · 右手碟面搓碟 · 胸/臀/大腿后坐力弹性 · 随节拍反搓微动作</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="#636 墨碟 V2：超模极瘦骨架 + 暗红半高领短针织 + Balenciaga 超宽黑降落伞工装裤（BVH +5.6mm 0穿模）| 左手平托黑胶右手碟面搓碟 | 胸/臀/大腿扭身甩碟后坐力弹性 + 纤细小腿与手部 | 休闲点头反搓微动作 + pixel_mist" data-src="/assets/voidwalker/concepts/vinyl_636_proof.png?v=15">
+          <img src="/assets/voidwalker/concepts/vinyl_636_proof.png?v=15" alt="#636 墨碟 V2 水平搓碟与三区弹性微动作实烘表" loading="eager" />
+          <span class="zoom-hint">点击放大 · #636 搓碟+弹性微动作</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>左手平托 + 右手搓碟 + 甩碟弹性</label><div>11.5° 水平黑胶稳托左掌、右手碟面搓碟；恢复贴合超模体型的胸/臀/大腿三区弹性（扭身甩碟后坐力 2.19cm）+ 纤细小腿手部。</div></div>
+          <div class="meta-box"><label>休闲点头反搓 + 超宽建筑裤型</label><div>待机穿插随低音节拍点头与单手反搓黑胶微动作，层次碎发波波头 + 0% 穿模。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">Wave 6 实机大满贯：真 POE 跑图清怪 · 3 档秒载 `.vwa` · 真实像素素材填充曼哈顿/GPS · 地铁与咖啡馆第二人称内景</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Wave 6 手机实机 6 连拍：真 POE 跑图清怪（剩余怪物+小地图）· 3 档秒载 · 真实素材填充曼哈顿第五大道</h2>
+          <span class="tag-style">31 怪 54.5MB→3.16MB（Boss 压缩 29.2×）· 1.20× 放大构图 · 120Hz 实机 0 报错</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="Wave 6 实机6连拍：① 真POE跑图清怪（剩余怪物42/44+右下角小地图红点+移动自动攻击扭身转头+撞墙暴击）| ② 纯经验3选1技能点弹窗 | ③ 安福路20位无武装潮人NPC | ④ RAC咖啡馆1.56×第二人称剖切内景 | ⑤ 上海地铁站动态像素列车 | ⑥ 曼哈顿第五大道彻底改用真实1×1像素地砖/盲道/梧桐树/咖啡伞/长椅/汽车/亮灯橱窗填充！" data-src="/assets/voidwalker/concepts/wave5_poe_interiors_gps_proof.png?v=16">
+          <img src="/assets/voidwalker/concepts/wave5_poe_interiors_gps_proof.png?v=16" alt="Wave 6 真POE跑图清怪、3档秒载、真实像素素材填充曼哈顿街区与地铁第二人称内景实机6连拍" loading="eager" />
+          <span class="zoom-hint">点击放大 · Wave 6 实机 6 连拍</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>3 分钟极简 POE（纯单手 + 经验 3 选 1）</label><div>5–12 只真实 MakeHuman 多体型怪群 + 金词缀精英 + 2.02m Boss；自动锁敌 + 顿帧/撞墙眩晕 +180%/闪白/WebAudio 打击感；只掉磁吸经验晶体，升级单手 3 选 1 专武/POE 技能点。</div></div>
+          <div class="meta-box"><label>20 位千奇百怪无武装潮人 NPC</label><div>直接抽选 43 位已烘焙多元角色在安福路人行道漫步观景，严格 0 武器、仅 walk/idle，GPU 精灵池零掉帧。</div></div>
+          <div class="meta-box"><label>建筑 &amp; 地铁站无缝剖切 + 第二人称拉近</label><div>走入安福路咖啡馆、买手店、黑胶店、老洋房或常熟路/安福路地铁站，屋顶平滑掀开露出像素内景与动态像素地铁列车，镜头自动 1.56× 第二人称丝滑拉近！</div></div>
+          <div class="meta-box"><label>🌍 真实世界 GPS / 曼哈顿流式街区</label><div>菜单一键切换安福路 / 曼哈顿第五大道（Scheme B）/ 定位我的实时位置，采用配方解耦（3.6KB/街区）+ 墙脚潮气/窗台滴痕物理做旧 + OSM 同源 ZoneGraph。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">V12-一、Top-4 运动与生活组 · 8.2–8.5 头身重绘版（#632 吹风机已实机上线！）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#632 静电吹风机 / #633 高尔夫 1 号木 / #634 碳素网球拍 / #635 极限飞盘（V12 · 8.2–8.5 头身定型）</h2>
+          <span class="tag-style">V12 8.2–8.5 头身重绘 · 生物电自发电 · 0 丝袜 0 高跟</span>
+        </div>
+        <div class="img-wrap" data-zoom="V12 8.2-8.5头身重绘：#632 指尖发电未插电吹风机 | #633 气旋高尔夫 | #634 动能弹射网球 | #635 御风极限飞盘" data-src="/assets/voidwalker/concepts/lb_v12_adults_top4_85head.jpg?v=12">
+          <img src="/assets/voidwalker/concepts/lb_v12_adults_top4_85head.jpg?v=12" alt="V12 Top-4 8.2-8.5头身重绘：吹风机、高尔夫、网球、飞盘" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>#632 雷汐 · 生物电吹风机（已 3D 烘焙上线！）</label><div>未插电的普通哑光灰吹风机，<strong>电线缠绕左手、指尖劈啪迸发金青色生物电直接给两脚金属插头供电</strong>，轰出高压热风击退！</div></div>
+          <div class="meta-box"><label>#633 高尔夫 1 号木御姐（下一批 3D 烘焙）</label><div>8.3 头身舒展比例；单肩搭银黑 1 号木，左手掌心气旋凭空悬浮普通白高尔夫球，击出超远弹跳狙击。</div></div>
+          <div class="meta-box"><label>#634 碳素网球拍健美御姐</label><div>整洁高马尾 + NikeSKIMS 冰白运动短装 + On Cloud；抛起动能回弹黄网球大力抽击折射。</div></div>
+          <div class="meta-box"><label>#635 极限飞盘阳光辣妹</label><div>白抹胸 + 半透冰蓝防晒短壳 + Hoka；指尖御风旋涡托起 175g 纯白飞盘大弧线回旋背刺。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">V12-二、夜场与声浪 3 人组 · 8.2–8.5 头身重绘版（#636 黑胶御姐已实机上线！）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#636 念力黑胶唱片 / #637 共振便携大音箱（温润 T）/ #638 冰霜调酒雪克杯（薄肌男）</h2>
+          <span class="tag-style">V12 8.2–8.5 头身重绘 · 无唱机/无插座超能力驱动</span>
+        </div>
+        <div class="img-wrap" data-zoom="V12 夜场声浪组（8.2-8.5头身）：#636 指尖黑胶念力低音 | #637 温润T心跳共振大音箱 | #638 薄肌男冰雾雪克杯" data-src="/assets/voidwalker/concepts/lb_v12_adults_night3_85head.jpg?v=12">
+          <img src="/assets/voidwalker/concepts/lb_v12_adults_night3_85head.jpg?v=12" alt="V12 夜场声浪组 8.2-8.5头身：黑胶唱片、便携音箱、调酒雪克杯" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>#636 墨碟 · 12 寸黑胶御姐（已 3D 烘焙上线！）</label><div>极度利落齐耳黑波波头 + Balenciaga 滑肩炭黑短夹克 + 3XL；无需唱机，<strong>指尖轻转黑胶纹路即激发念力重低音波</strong>，反手甩碟回旋硬直。</div></div>
+          <div class="meta-box"><label>#637 便携大音箱温润帅 T（下一批 3D 烘焙）</label><div>三七侧分极简黑短发 + LEMAIRE 深咖短夹克 + 宽西裤；单肩扛无电源线复古大音箱，卷线直接共振心跳声波。</div></div>
+          <div class="meta-box"><label>#638 冰霜调酒雪克杯薄肌男</label><div>Goldwin/LEMAIRE 炭灰短衬衫夹克 + 宽西裤 + ACS Pro；单手抛接不锈钢雪克杯，掌心超低温凝结真实冰雾斩。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">V12-三、力量肌肉与熟男大叔（8.0–8.5 头身重绘）& 娇小年轻成年人（零幼童）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>力量肌肉与熟男大叔组（V12 8.0–8.5 头身自然重绘）：24kg 壶铃 / 20kg 杠铃片肌肉女 / 浓缩手柄银发大叔 / 三脚架大叔</h2>
+          <span class="tag-style">V12 8.0–8.5 头身重绘 · 雕塑肌肉线条 · 掌心直沸蒸汽</span>
+        </div>
+        <div class="img-wrap" data-zoom="V12 肌肉与大叔组（8.0-8.5头身）：M-01 重力壶铃肌肉男 | F-MUSCLE 20kg杠铃片拉丝肌肉女 | UNCLE-01 掌心沸腾咖啡手柄银发大叔 | UNCLE-02 三脚架硬汉大叔" data-src="/assets/voidwalker/concepts/lb_v12_muscle_uncle_85head.jpg?v=12">
+          <img src="/assets/voidwalker/concepts/lb_v12_muscle_uncle_85head.jpg?v=12" alt="V12 肌肉男女与大叔 8.0-8.5头身重绘版" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>M-01 · 24kg 铸铁壶铃（精壮肌肉男）</label><div>Descente 紧身压缩短袖 + 高腰长西裤；重力场增重铸铁壶铃横扫重砸。</div></div>
+          <div class="meta-box"><label>F-MUSCLE · 20kg 杠铃片（拉丝肌肉女）</label><div>腹肌/肩峰/股四头肌线条自然健美 + 8.2 头身比例 + XT-6；单臂托举重型橡胶杠铃片盾防兼重飞盘。</div></div>
+          <div class="meta-box"><label>UNCLE-01 · 意式咖啡手柄（银发大叔）</label><div>LEMAIRE 针织开衫 + 长西裤；无需咖啡机，<strong>掌心瞬沸水压直冲高压蒸汽弧扇</strong>。</div></div>
+          <div class="meta-box"><label>UNCLE-02 · 铝制三脚架（户外大叔）</label><div>Veilance 机能工装马甲 + 徒步裤 + ROA；单肩扛专业三脚架稳固架防横扫。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>娇小高颜值年轻成年人组（4 位 · 1.56m 潮人，绝非小孩）：泡泡环 / 静电掌机 / 金属溜溜球 / 气旋足球</h2>
+          <span class="tag-style">买手店高颜值娇小成年体型 · 0 幼童</span>
+        </div>
+        <div class="img-wrap" data-zoom="娇小高颜值年轻成年人（4位）：P-01 气旋泡泡环 | P-02 静电掌机 | P-03 动能金属溜溜球 | P-04 气旋足球" data-src="/assets/voidwalker/concepts/lb_v11_petite_young_adults.jpg?v=12">
+          <img src="/assets/voidwalker/concepts/lb_v11_petite_young_adults.jpg?v=12" alt="4位高颜值娇小年轻成年人生活武器设定" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>P-01 · 气旋泡泡吹环（1.56m 娇小甜酷潮女）</label><div>雾绿短壳夹克 + 奶白短裤 + XT-6；御风吹出巨型虹彩肥皂泡困敌漂浮。</div></div>
+          <div class="meta-box"><label>P-02 · 静电复古掌机（1.56m 娇小酷妹）</label><div>Balenciaga 炭黑短卫衣 + 短裤；指尖静电直供无电池掌机投影 8-bit 实体像素方块。</div></div>
+          <div class="meta-box"><label>P-03 · 动能金属溜溜球（1.57m 娇小中性帅潮人）</label><div>nanamica 骨白叠穿衬衫 + ROA；高速动能溜溜球远距绕柱缠拉。</div></div>
+          <div class="meta-box"><label>P-04 · 气旋经典足球（1.58m 娇小精悍青年）</label><div>Goldwin 灰蓝短风衣 + On Cloud；颠球积蓄金色气旋抽射弧线折射球。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">V12-四、4 大游戏玩法（MOBA / 百人大逃杀 / CRPG / 暗黑 POE）& #632/#636 实机 120Hz 验收实拍</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>同引擎四大游戏玩法实机验收：MOBA 推塔 / BR100 百人大逃杀 / CRPG 三人战术小队 / Diablo-PoE 宝石连携刷宝</h2>
+          <span class="tag-style">390×844 实机 120Hz · 零卡顿 · 顶部栏一键热切</span>
+        </div>
+        <div class="img-wrap dark" data-zoom="四大玩法实机4连拍：MOBA推塔出装 | BR100百人缩圈 | CRPG暂停小队d20检定 | PoE多重投射×7+连锁弹射×2+星盘天赋树" data-src="/assets/voidwalker/concepts/wave2_modes_proof.png?v=12">
+          <img src="/assets/voidwalker/concepts/wave2_modes_proof.png?v=12" alt="Voidwalker 四大游戏玩法实机截图" loading="eager" />
+          <span class="zoom-hint">点击放大 · 4 大玩法实拍</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>MOBA 推塔 & BR100 百人大逃杀</label><div>MOBA 含防御塔警戒圈与英雄抗塔仇恨、18s 兵线、双野区 Buff、买手店商店出装；BR100 含 100 人模拟、5 阶段紫红毒圈、街头空投箱与存活榜。</div></div>
+          <div class="meta-box"><label>CRPG 战术小队 & 暗黑/POE 刷宝</label><div>CRPG 支持 3 人一键切换、战术暂停排指令队列、安福路 d20 奇遇检定；POE 支持 4 阶掉落光柱、12 节点天赋树、<strong>主动/辅助技能宝石连携实时改弹幕</strong>！</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>全新实机主角 #632 雷汐（生物电吹风机）& #636 墨碟（念力黑胶）3D 烘焙 + 边跑边回头打实拍</h2>
+          <span class="tag-style">#632 120Hz 95.8% · #636 120Hz 99.2% · 边跑边回头打已上线</span>
+        </div>
+        <div class="img-wrap dark" style="margin: 0 0 12px;" data-zoom="#632 生物电吹风机 & #636 念力黑胶实机连拍（含 Backpedal 边跑边回头打反转步态零滑步）" data-src="/assets/voidwalker/concepts/wave2_heroes_632_636_proof.png?v=12">
+          <img src="/assets/voidwalker/concepts/wave2_heroes_632_636_proof.png?v=12" alt="#632与#636实机连拍及边跑边回头打验证" loading="eager" />
+          <span class="zoom-hint">点击放大 · 实机 & 回头打</span>
+        </div>
+        <div class="proof-grid" style="padding: 4px 16px 16px;">
+          <div class="img-wrap dark" data-zoom="#632 雷汐 3D 烘焙全套验收（4节FABRIK悬垂电线插头 + 独立可换发0px误差）" data-src="/assets/voidwalker/concepts/dryer_632_proof.png?v=12">
+            <img src="/assets/voidwalker/concepts/dryer_632_proof.png?v=12" alt="#632 雷汐 3D烘焙验收图" loading="lazy" />
+            <span class="zoom-hint">点击放大 · #632 3D 烘焙</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#636 墨碟 3D 烘焙全套验收（12寸红标黑胶反手甩碟 + 独立波波头0px误差）" data-src="/assets/voidwalker/concepts/vinyl_636_proof.png?v=12">
+            <img src="/assets/voidwalker/concepts/vinyl_636_proof.png?v=12" alt="#636 墨碟 3D烘焙验收图" loading="lazy" />
+            <span class="zoom-hint">点击放大 · #636 3D 烘焙</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-title">V11-四、首批上线三大主角实机实拍（#597 香水瓶 V2 · #630 珍奶同步版 · #631 03-A 相机）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#597 绯丝 V2 · 复古红玻璃香水瓶定型 & 3D 实机验收（7.2MB → 2.64MB，0 丝袜，0 穿胸）</h2>
+          <span class="tag-style">现已上线 cyberalive.com · 3D 进手香水瓶 · 0 穿模</span>
+        </div>
+        <div class="img-wrap" data-zoom="#597 绯丝 V2 · 复古切面红玻璃气囊香水瓶 Lookbook 4联定型" data-src="/assets/voidwalker/concepts/lb_v10_597_feisi_perfume.jpg?v=11">
+          <img src="/assets/voidwalker/concepts/lb_v10_597_feisi_perfume.jpg?v=11" alt="#597 绯丝 V2 复古玻璃香水瓶 4联设定" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="proof-grid" style="padding: 14px 16px 0;">
+          <div class="img-wrap dark" data-zoom="#597 V2 3D 烘焙全套动作（16向转面 + 12f走跑翻滚战败 + 香水瓶0穿模）" data-src="/assets/voidwalker/concepts/feisi_597_perfume_v2_proof.png?v=11">
+            <img src="/assets/voidwalker/concepts/feisi_597_perfume_v2_proof.png?v=11" alt="#597 V2 3D烘焙验收图" loading="lazy" />
+            <span class="zoom-hint">点击放大 · #597 V2 3D 实机</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="大厅选人置顶验证：#597(120ms) / #630(621ms) / #631(774ms) 一键秒切" data-src="/assets/voidwalker/concepts/title_picker_597_630_631_proof.png?v=11">
+            <img src="/assets/voidwalker/concepts/title_picker_597_630_631_proof.png?v=11" alt="#597/#630/#631 大厅置顶选人实拍" loading="lazy" />
+            <span class="zoom-hint">点击放大 · 大厅选人实拍</span>
+          </div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>#597 绯丝 V2 实机升级</label><div>彻底去掉旧版枪械与丝袜，改为 3D 进手复古红玻璃香水瓶 + 衣肉共笼（`+4.2mm` 间隙零穿胸）+ 玫瑰雾浪减速；体积暴瘦 63%（`2.64 MB`，V2 `.vwa` 仅 `718 KB`）。</div></div>
+          <div class="meta-box"><label>#630 珍奶同步防穿模 + #631 03-A 相机实机上线</label><div>`#630` 同步升级 `+3.3mm` 衣肉共笼零穿模；`#631` 按 03-A 烘出 600mm 大白炮灵动晃拍与纯白闪光灯。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>#631 岚镜（03-A 600mm 大白炮）& #630 琥珀（防穿模同步版）3D 实机与 120Hz 战场实拍</h2>
+          <span class="tag-style">120Hz 达标 96.7% · 100人压测命中 98.6%</span>
+        </div>
+        <div class="proof-grid" style="padding: 14px 16px 0;">
+          <div class="img-wrap dark" data-zoom="#631 岚镜 03-A 3D烘焙全套验收（600mm大白炮 + 独立短发0px误差）" data-src="/assets/voidwalker/concepts/camera_631_03a_proof.png?v=11">
+            <img src="/assets/voidwalker/concepts/camera_631_03a_proof.png?v=11" alt="#631 岚镜 3D烘焙验收图" loading="lazy" />
+            <span class="zoom-hint">点击放大 · #631 3D 烘焙</span>
+          </div>
+          <div class="img-wrap dark" data-zoom="#630 琥珀 防穿模同步版（+3.3mm衣肉共笼 + 0%胸/杯穿模）" data-src="/assets/voidwalker/concepts/boba_630_sync_proof.png?v=11">
+            <img src="/assets/voidwalker/concepts/boba_630_sync_proof.png?v=11" alt="#630 琥珀 防穿模同步验收图" loading="lazy" />
+            <span class="zoom-hint">点击放大 · #630 防穿模版</span>
+          </div>
+        </div>
+        <div class="img-wrap dark" style="margin: 14px 16px 16px; border-radius: 10px; overflow: hidden;" data-zoom="#631 岚镜 600mm 实战6连拍（待机/走/跑/闪光连拍/战术翻滚/12帧战败）" data-src="/assets/voidwalker/concepts/camera_631_live_play_strip.png?v=11">
+          <img src="/assets/voidwalker/concepts/camera_631_live_play_strip.png?v=11" alt="#631 岚镜 实战6连拍" loading="lazy" />
+          <span class="zoom-hint">点击放大 · #631 实战连拍</span>
+        </div>
+      </article>
+
+      <div class="section-title">零、03 号 600mm 大白炮相机女 T · V9「更 Gentle · 更 T」双方案（03-A 已实机上线为 #631）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>03-A · 温润法式帅 T · LEMAIRE 深咖短夹克 + 象牙开领衬衫 + 极简黑短发</h2>
+          <span class="tag-style">方案 A · 温润绅士 T · 57.0% 腿长 · 600mm 大白炮</span>
+        </div>
+        <div class="img-wrap" data-zoom="03-A 温润法式帅T · 极度整洁三七侧分黑短发 × LEMAIRE 衬衫夹克 × 600mm 大白炮闪光灯" data-src="/assets/voidwalker/concepts/lb_v9_03a_gentle_t_overshirt.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_v9_03a_gentle_t_overshirt.jpg?v=9" alt="03-A 温润法式帅T 600mm相机 4联设定" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>更 Gentle · 更 T 气质升级</label>
+            <div>去掉原版白挑染与狼尾刺头，改为<strong>极度整洁柔顺的纯黑三七侧分绅士短发</strong>；温润清隽的五官与克制微笑，内搭象牙白开领微露锁骨衬衫 + 深咖 LEMAIRE 短夹克 + 57.0% 燕麦高腰双褶宽裤 + 黑色羊角包 + ROA 机能鞋。</div>
+          </div>
+          <div class="meta-box">
+            <label>朴实 600mm 大白炮 × 灵动抓拍闪光灯</label>
+            <div>100% 真实专业 600mm 白筒红圈长焦单反；实战瞄准时<strong>身体轻晃歪头灵动找机位</strong>，连拍触发纯白闪光灯爆闪与极简 `[ ]` 取景框，叠满 3 拍将目标显影定身。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>03-B · 禁欲知性帅 T · 细框钛眼镜 + 雾靛短西装 + 米白细高领</h2>
+          <span class="tag-style">方案 B · 斯文清冷绅士 T · 57.0% 腿长 · 600mm 大白炮</span>
+        </div>
+        <div class="img-wrap" data-zoom="03-B 禁欲知性帅T · 细钛眼镜 + 极简深靛灰短西装 + 57.0% 超长西裤 × 600mm 大白炮" data-src="/assets/voidwalker/concepts/lb_v9_03b_gentle_t_blazer.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_v9_03b_gentle_t_blazer.jpg?v=9" alt="03-B 禁欲知性帅T 600mm相机 4联设定" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <label>更 Gentle · 更 T 气质升级</label>
+            <div><strong>极细拉丝钛金属眼镜 + 极度整洁微偏分绅士短发</strong>，冷静温柔的贵族书卷 T 气场；LEMAIRE × Veilance 深靛炭灰无结构短西装 + 米白细高领针织 + 57.0% 灰褐高腰双褶长西裤 + 低调炭黑户外机能鞋。</div>
+          </div>
+          <div class="meta-box">
+            <label>直接对标下一位 3D 烘焙候选（#631）</label>
+            <div>你选定 <strong>A 版</strong> 或 <strong>B 版</strong>（或合并两版细节），我就立刻按 `#630 奶茶` 同等规格（57.0% 腿长 + 独立可换短发 + 摇摆闪光灯机制 + 12 帧战败）开 Swarm 烘出实机可玩的 <code>#631</code>！</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-title">一、20 位全新现代生活超能力角色总览（05–24 号 · 点击任意 4 人联排图放大眼熟）</div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 1 · 05–08 号：泡泡棒 / 黑胶唱片 / 有线动圈麦 / 网球拍</h2>
+          <span class="tag-style">街头甜辣与声浪 · 3 魅惑女 + 1 温润女 T</span>
+        </div>
+        <div class="img-wrap" data-zoom="05–08 号：05 泡泡水大吹环 | 06 黑胶唱片飞盘 | 07 有线麦克风温润T | 08 网球拍高压削球" data-src="/assets/voidwalker/concepts/lb_roster20_05_08.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_roster20_05_08.jpg?v=9" alt="05-08号 4位全新Lookbook角色设计图" loading="eager" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>05 · 泡泡水大吹环（魅惑女）</label><div>SKIMS 奶杏连体衣 + Veilance 雾粉滑肩短壳 + Salomon XT-6；普通塑料泡泡瓶与吹环，甩出大肥皂泡把敌人裹进半空漂浮再啪地爆破。</div></div>
+          <div class="meta-box"><label>06 · 12 寸黑胶唱片（魅惑女）</label><div>利落齐耳黑直短发 + Balenciaga 炭灰短夹克 + 3XL；指尖转碟反手甩出普通黑胶唱片，命中触发低音律动顿挫硬直。</div></div>
+          <div class="meta-box"><label>07 · 有线动圈话筒（温润女 T）</label><div>极简黑短发 + LEMAIRE 奶油白短西装 + 灰针织背心 + 宽西裤；贴麦轻声试麦清唱，扇形音波震退并打断蓄力。</div></div>
+          <div class="meta-box"><label>08 · 碳素网球拍（健美魅惑女）</label><div>整洁高马尾 + NikeSKIMS 冰白网球套装 + On Cloud；抛起普通黄网球反手大力抽击，在墙面与敌人间高速弹射连击。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 2 · 09–12 号：手冲咖啡壶 / 法棍帆布托特包 / 封箱胶带枪 / 复古拍立得</h2>
+          <span class="tag-style">沪上买手店午后 · 2 女 T + 1 薄肌男 + 1 软辣妹</span>
+        </div>
+        <div class="img-wrap" data-zoom="09–12 号：09 手冲咖啡壶绅士T | 10 法棍托特包薄肌男 | 11 封箱胶带枪飒T | 12 复古拍立得辣妹" data-src="/assets/voidwalker/concepts/lb_roster20_09_12.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_roster20_09_12.jpg?v=9" alt="09-12号 4位全新Lookbook角色设计图" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>09 · 鹅颈手冲咖啡壶（温润女 T）</label><div>细金丝眼镜 + 橄榄绿 LEMAIRE 衬衫夹克；优雅画圈倾倒哑光黑手冲壶，甩出滚烫浓缩弧浪与致盲白雾。</div></div>
+          <div class="meta-box"><label>10 · 法棍鲜花大托特包（薄肌男）</label><div>Goldwin 石灰半拉链 + Salomon ACS Pro；随性单手拎满载法棍与白百合的厚帆布袋甩砸气旋 + 花瓣遮视野。</div></div>
+          <div class="meta-box"><label>11 · 封箱胶带切割枪（飒爽女 T）</label><div>超短精修黑发 + nanamica 藏青短工装 + ROA；灵动绕圈一扯，在地面瞬间拉出亮黄弹性绊脚胶带线弹飞冲锋敌人。</div></div>
+          <div class="meta-box"><label>12 · 复古方盒拍立得（魅惑辣妹）</label><div>齐刘海黑直长发 + SKIMS 滑肩针织 + Asics Gel-Kayano；近距离连拍吐出白边相纸飞镖，糊脸短暂封锁敌人视野。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 3 · 13–16 号：羽毛球拍 / 高尔夫 1 号木 / 碳纤双登山杖 / 极限飞盘</h2>
+          <span class="tag-style">城市户外与轻量运动 · 2 魅惑女 + 1 女 T + 1 薄肌男</span>
+        </div>
+        <div class="img-wrap" data-zoom="13–16 号：13 羽毛球拍薄肌男 | 14 高尔夫1号木御姐 | 15 双登山杖户外T | 16 极限飞盘健美辣妹" data-src="/assets/voidwalker/concepts/lb_roster20_13_16.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_roster20_13_16.jpg?v=9" alt="13-16号 4位全新Lookbook角色设计图" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>13 · 极简白羽毛球拍（薄肌男）</label><div>Descente 炭黑压缩衣 + 冰灰轻壳 + Hoka；起跳高远扣杀，鹅毛球急升后垂直劈落定点空气爆破。</div></div>
+          <div class="meta-box"><label>14 · 银色高尔夫 1 号木（魅惑御姐）</label><div>低马尾 + 黑高领 SKIMS 连体衣 + 骨白短立领夹克 + XT-6；优雅单肩搭杆扭腰挥杆，小白球超远弧线弹跳狙击。</div></div>
+          <div class="meta-box"><label>15 · 碳纤维双登山杖（户外女 T）</label><div>Veilance 鼠尾草绿冲锋短壳 + ROA；双杖高频点地突进、交错格挡弹反抛射物并挑飞敌人。</div></div>
+          <div class="meta-box"><label>16 · 175g 纯白极限飞盘（健美辣妹）</label><div>NikeSKIMS 白抹胸 + 半透冰蓝防晒壳 + Hoka；拧胯优雅甩出大弧线回旋飞盘，绕过掩体背刺再飞回接稳。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 4 · 17–20 号：家用吹风机 / 调酒雪克杯 / 便携挂烫机 / 建筑图纸筒与比例尺</h2>
+          <span class="tag-style">都市生活怪趣器物 · 1 魅惑女 + 2 温润女 T + 1 薄肌男</span>
+        </div>
+        <div class="img-wrap" data-zoom="17–20 号：17 电吹风慵懒辣妹 | 18 调酒雪克杯薄肌男 | 19 蒸汽挂烫机温柔T | 20 建筑图纸筒比例尺知性T" data-src="/assets/voidwalker/concepts/lb_roster20_17_20.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_roster20_17_20.jpg?v=9" alt="17-20号 4位全新Lookbook角色设计图" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>17 · 家用银灰吹风机（慵懒辣妹）</label><div>中分黑长直 + SKIMS 燕麦抹胸连体衣 + Balenciaga Runner；单手强热风锥形吹飞近身敌人，还能把对面飞弹原路吹回。</div></div>
+          <div class="meta-box"><label>18 · 不锈钢调酒雪克杯（薄肌男）</label><div>LEMAIRE 黑立领夹克 + 灰直筒裤 + 黑白 Salomon；帅气单手晃摇起冰声，拔盖喷射高压冰雾霜冻锥形冲击。</div></div>
+          <div class="meta-box"><label>19 · 便携蒸汽挂烫机（温柔女 T）</label><div>nanamica 沙卡其短风衣 + 深咖高腰阔腿裤；温温柔柔按出厚实纯白高温蒸汽帷幕，瞬间隐身并烫退追兵。</div></div>
+          <div class="meta-box"><label>20 · 建筑图纸筒 + 60cm 尺（知性女 T）</label><div>银框眼镜齐肩短发 + The Row 雾灰无领短西装；抽出透明比例尺轻挥，在地面划出精准建筑网格禁锢区。</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Batch 5 · 21–24 号：原木民谣吉他 / 立式自行车打气筒 / 复古双卡录音机 / 碳素钓鱼竿</h2>
+          <span class="tag-style">街头乐器与夜行日常 · 2 魅惑女 + 2 薄肌男</span>
+        </div>
+        <div class="img-wrap" data-zoom="21–24 号：21 原木吉他薄肌男 | 22 自行车打气筒辣妹 | 23 复古双卡录音机酷辣妹 | 24 碳素钓鱼竿薄肌男" data-src="/assets/voidwalker/concepts/lb_roster20_21_24.jpg?v=9">
+          <img src="/assets/voidwalker/concepts/lb_roster20_21_24.jpg?v=9" alt="21-24号 4位全新Lookbook角色设计图" loading="lazy" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box"><label>21 · 原木民谣吉他（薄肌男）</label><div>Our Legacy 浅灰短牛仔夹克 + 黑垂感阔腿裤；随性扫弦弹出清澈温和声波涟漪，逐圈把敌人震出节奏硬直。</div></div>
+          <div class="meta-box"><label>22 · 自行车高压打气筒（健美辣妹）</label><div>整洁编发高马尾 + Descente 骨白短壳 + 黑骑行短裤 + XT-6；踩住底座猛压两下蓄压，拔管一指轰出纯空气炮击飞整排。</div></div>
+          <div class="meta-box"><label>23 · 80 年代双卡录音机（酷辣妹）</label><div>顺直黑长发 + Balenciaga 深咖短皮夹克 + 奶油 3XL；单肩扛老式银灰 Boombox 按下播放键，重低音随鼓点轰出实体震荡波。</div></div>
+          <div class="meta-box"><label>24 · 碳素路亚钓鱼竿（慵懒薄肌男）</label><div>Goldwin 雾蓝超轻冲锋壳 + Salomon ACS Pro；优雅单手甩竿，精准钩中远处敌人衣领一把拽到身前，或勾路灯位移。</div></div>
+        </div>
+      </article>
+
+      <div class="section-title">二、已定稿首批 4 位主角（V8 57.0% 黄金腿长三线齐平基准）</div>
 
       <article class="card">
         <div class="card-head">
@@ -599,5 +1843,178 @@
         if (e.target === lb || e.target.classList.contains('lightbox-body')) lb.classList.remove('open');
       });
     </script>
+  
+      <script>
+        (() => {
+          const KEY = 'vw_srank30_picks_v2';
+          const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(item => typeof item === 'string') : []; } catch { return []; } };
+          const save = (arr) => { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch {} };
+          const chips = Array.from(document.querySelectorAll('.pick-chip'));
+          const countEl = document.getElementById('pickCount');
+          const previewEl = document.getElementById('pickPreview');
+          const copyBtn = document.getElementById('pickCopyBtn');
+          const clearBtn = document.getElementById('pickClearBtn');
+          const syncUI = (picks) => {
+            const set = new Set(picks);
+            for (const ch of chips) {
+              const inp = ch.querySelector('input');
+              const on = set.has(inp.value);
+              inp.checked = on;
+              ch.classList.toggle('selected', on);
+            }
+            if (countEl) countEl.textContent = '已挑选 ' + picks.length + ' / 30 个角色';
+            if (previewEl) previewEl.textContent = picks.length ? picks.map(s => s.split(' ')[0]).join('、') : '勾选上方任意 S-01～S-30，本机自动记忆。';
+          };
+          syncUI(load());
+          for (const ch of chips) {
+            ch.querySelector('input').addEventListener('change', () => {
+              const picks = chips.filter(c => c.querySelector('input').checked).map(c => c.querySelector('input').value);
+              save(picks);
+              syncUI(picks);
+            });
+          }
+          clearBtn?.addEventListener('click', () => { save([]); syncUI([]); });
+          copyBtn?.addEventListener('click', async () => {
+            const picks = load();
+            const txt = picks.length ? '我从 S 级 30 个新角色里挑了：' + picks.join('，') : '暂未勾选角色。';
+            try { await navigator.clipboard.writeText(txt); copyBtn.textContent = '已复制 ✓'; setTimeout(() => copyBtn.textContent = '复制挑选清单', 1600); }
+            catch { window.prompt('复制挑选清单：', txt); }
+          });
+          // Ensure newly inserted .zoomable images work with existing lightbox if present
+          const lb = document.querySelector('.lightbox');
+          const lbImg = lb?.querySelector('img');
+          const lbTitle = lb?.querySelector('.lightbox-bar span');
+          if (lb && lbImg) {
+            for (const im of document.querySelectorAll('img.zoomable')) {
+              im.style.cursor = 'zoom-in';
+              im.addEventListener('click', () => {
+                lbImg.src = im.src;
+                if (lbTitle) lbTitle.textContent = im.alt || '';
+                lb.classList.add('open');
+              });
+            }
+          }
+        })();
+      </script>
+
+      <script>
+        (() => {
+          const KEY = 'vw_purelife12_picks_v1';
+          const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(item => typeof item === 'string') : []; } catch { return []; } };
+          const save = (arr) => { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch {} };
+          const chips = Array.from(document.querySelectorAll('.pl-chip'));
+          const countEl = document.getElementById('pl12Count');
+          const previewEl = document.getElementById('pl12Preview');
+          const copyBtn = document.getElementById('pl12CopyBtn');
+          const clearBtn = document.getElementById('pl12ClearBtn');
+          const syncUI = (picks) => {
+            const set = new Set(picks);
+            for (const ch of chips) {
+              const inp = ch.querySelector('input');
+              const on = set.has(inp.value);
+              inp.checked = on;
+              ch.classList.toggle('selected', on);
+            }
+            if (countEl) countEl.textContent = '已勾选 ' + picks.length + ' / 12 位新角色';
+            if (previewEl) previewEl.textContent = picks.length ? picks.map((s) => s.split(' ')[0]).join('、') : '勾选下方任意 L-01～L-12，自动保存（vw_purelife12_picks_v1）。';
+          };
+          syncUI(load());
+          for (const ch of chips) {
+            ch.querySelector('input').addEventListener('change', () => {
+              const picks = chips.filter((c) => c.querySelector('input').checked).map((c) => c.querySelector('input').value);
+              save(picks);
+              syncUI(picks);
+            });
+          }
+          clearBtn?.addEventListener('click', () => { save([]); syncUI([]); });
+          copyBtn?.addEventListener('click', async () => {
+            const picks = load();
+            const txt = picks.length ? '我从 L-01～L-12 纯生活器物新提案里挑了：' + picks.join('，') : '暂未勾选 L-01～L-12 新角色。';
+            try {
+              await navigator.clipboard.writeText(txt);
+              copyBtn.textContent = '已复制 ✓';
+              setTimeout(() => (copyBtn.textContent = '复制挑选清单'), 1600);
+            } catch {
+              window.prompt('复制挑选清单：', txt);
+            }
+          });
+        })();
+      </script>
+
+      <script>
+        (() => {
+          const KEY = 'vw_ncool12_picks_v1';
+          const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(item => typeof item === 'string') : []; } catch { return []; } };
+          const save = (arr) => { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch {} };
+          const chips = Array.from(document.querySelectorAll('.nc-chip'));
+          const countEl = document.getElementById('nc12Count');
+          const previewEl = document.getElementById('nc12Preview');
+          const copyBtn = document.getElementById('nc12CopyBtn');
+          const clearBtn = document.getElementById('nc12ClearBtn');
+          const syncUI = (picks) => {
+            const set = new Set(picks);
+            for (const ch of chips) {
+              const inp = ch.querySelector('input');
+              const on = set.has(inp.value);
+              inp.checked = on;
+              ch.classList.toggle('selected', on);
+            }
+            if (countEl) countEl.textContent = '已勾选 ' + picks.length + ' / 12 位高定新角色';
+            if (previewEl) previewEl.textContent = picks.length ? picks.map((s) => s.split(' ')[0]).join('、') : '勾选下方任意 N-01～N-12，自动保存（vw_ncool12_picks_v1）。';
+          };
+          const options = chips.map(ch => ch.querySelector('input').value);
+          // Older builds saved long labels. Resolve by immutable concept ID,
+          // strip unknown entries and copy exactly the visible selection.
+          const selectedIds = new Set(load().filter(s => typeof s === 'string').map(s => s.split(' ')[0]));
+          let current = options.filter(v => selectedIds.has(v.split(' ')[0]));
+          const select = picks => {
+            current = picks;
+            save(current);
+            syncUI(current);
+          };
+          syncUI(current);
+
+          const seedStatus = document.getElementById('nc12SeedStatus');
+          fetch('./assets/voidwalker/collab_review_board.json', {cache:'no-store'})
+            .then(r => {
+              if (!r.ok) throw new Error('board unavailable');
+              return r.json();
+            })
+            .then(board => {
+              const seeds = board.conceptsN12?.seedIds;
+              const known = options.map(v => v.split(' ')[0]);
+              if (!Array.isArray(seeds) || seeds.length !== 6 ||
+                  new Set(seeds).size !== 6 || !seeds.every(v => known.includes(v))) return;
+              seedStatus.textContent = '立项种子 · ' + seeds.join('、');
+              chips.forEach((ch, i) => {
+                if (!seeds.includes(known[i])) return;
+                const tag = document.createElement('span');
+                tag.className = 'nc-seed';
+                tag.textContent = '立项种子';
+                ch.prepend(tag);
+              });
+            })
+            .catch(() => { seedStatus.textContent = '评审板离线 · 立项名单未核对'; });
+          for (const ch of chips) {
+            ch.querySelector('input').addEventListener('change', () => {
+              const picks = chips.filter((c) => c.querySelector('input').checked).map((c) => c.querySelector('input').value);
+              select(picks);
+            });
+          }
+          clearBtn?.addEventListener('click', () => select([]));
+          copyBtn?.addEventListener('click', async () => {
+            const picks = current;
+            const txt = picks.length ? '我从 N-01～N-12 高定都市异能新角色里挑了：' + picks.join('，') : '暂未勾选 N-01～N-12 高定新角色。';
+            try {
+              await navigator.clipboard.writeText(txt);
+              copyBtn.textContent = '已复制 ✓';
+              setTimeout(() => (copyBtn.textContent = '复制挑选清单'), 1600);
+            } catch {
+              window.prompt('复制挑选清单：', txt);
+            }
+          });
+        })();
+      </script>
+
   </body>
 </html>
