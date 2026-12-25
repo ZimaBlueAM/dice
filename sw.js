@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'vw-410a09fcaf65';
+const CACHE_VERSION = 'vw-2ae86d57f845';
 const SHELL_CACHE = `vw-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = 'vw-assets-v1';
 const VOIDWALKER_MEDIA_CACHE = 'voidwalker-media-v3';
@@ -456,6 +456,7 @@ self.addEventListener('fetch', (event) => {
   if (
     relPath === 'sw.js' ||
     relPath === 'combat-preview.html' ||
+    relPath === 'grip-lab.html' ||
     relPath === 'action-lab.html' ||
     relPath.startsWith('@') ||
     relPath.startsWith('src/') ||
